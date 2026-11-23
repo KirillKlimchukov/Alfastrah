@@ -1,0 +1,89 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'GIT_BRANCH', defaultValue: 'main', description: 'Ветка репозитория для сборки.')
+        string(name: 'TEST_PATTERN', defaultValue: '', description: 'Gradle --tests фильтр. Пусто = все тесты.')
+        string(name: 'MAX_RETRIES', defaultValue: '1', description: 'Кол-во повторов упавшего теста (test-retry plugin).')
+        choice(name: 'DEVICE', choices: ['DESKTOP', 'TABLET', 'MOBILE'], description: 'Эмулируемое устройство.')
+        string(name: 'SELENOID_HOST', defaultValue: '', description: 'Адрес Selenoid, напр. http://host:4444/wd/hub/')
+    }
+
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '15'))
+        timeout(time: 60, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    tools {
+        gradle 'Gradle-9-6-0'
+        jdk 'JDK25'
+    }
+
+    environment {
+        WORKDIR = 'AlfastrahUI'
+        // TODO: указать URL репозитория и credentialsId после настройки CI
+        GIT_URL = 'https://github.com/KirillKlimchukov/Alfastrah.git'
+        GRADLE_OPTS = '-Dorg.gradle.console=plain -Dorg.gradle.daemon=false'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: params.GIT_BRANCH, url: env.GIT_URL
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                dir(env.WORKDIR) {
+                    script {
+                        def gradleArgs = "clean test --no-daemon --stacktrace " +
+                                         "-Dtest.isRemote=true " +
+                                         "-Dtest.selenoidHost=${params.SELENOID_HOST} " +
+                                         "-Dtest.device=${params.DEVICE} " +
+                                         "-PmaxRetries=${params.MAX_RETRIES}"
+
+                        if (params.TEST_PATTERN?.trim()) {
+                            gradleArgs += " --tests \"${params.TEST_PATTERN.trim()}\""
+                        }
+
+                        if (isUnix()) {
+                            sh "gradle ${gradleArgs}"
+                        } else {
+                            bat "gradle ${gradleArgs}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: "${env.WORKDIR}/build/test-results/test/*.xml", allowEmptyResults: true
+
+            script {
+                try {
+                    allure([
+                        includeProperties: false,
+                        jdk: '',
+                        results: [[path: "${env.WORKDIR}/build/allure-results"]]
+                    ])
+                } catch (Throwable t) {
+                    echo "Allure-отчёт пропущен (нет Allure Jenkins Plugin?): ${t.message}"
+                }
+            }
+
+            archiveArtifacts(
+                artifacts: "${env.WORKDIR}/build/log/**, ${env.WORKDIR}/build/allure-results/**, ${env.WORKDIR}/build/reports/tests/**",
+                allowEmptyArchive: true,
+                fingerprint: false
+            )
+        }
+        cleanup {
+            cleanWs()
+        }
+    }
+}
