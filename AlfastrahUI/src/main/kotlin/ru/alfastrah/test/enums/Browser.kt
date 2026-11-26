@@ -5,6 +5,12 @@ import org.openqa.selenium.chrome.ChromeOptions
 import org.openqa.selenium.firefox.FirefoxOptions
 import org.openqa.selenium.firefox.FirefoxProfile
 
+private fun blockedHostsArgument(): String? =
+    System.getProperty("test.blockHosts").orEmpty()
+        .split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(prefix = "--host-resolver-rules=", separator = ", ") { "MAP $it ~NOTFOUND" }
+
 enum class Browser(
     val browserName: String,
     val version: String,
@@ -28,6 +34,10 @@ enum class Browser(
                     setExperimentalOption("excludeSwitches", listOf("enable-automation"))
                     setExperimentalOption("useAutomationExtension", false)
                     Device.current.applyTo(this)
+                    // Диагностика: -Dtest.blockHosts=ad.adriver.ru,... — хосты мгновенно «не резолвятся».
+                    // Нужно, чтобы отделить зависание лоадера из-за «чёрной дыры» стороннего хоста (window.load
+                    // ждёт все ресурсы) от проблем самого сайта. По умолчанию выключено — клиенту никто хосты не режет.
+                    blockedHostsArgument()?.let { addArguments(it) }
                 })
         }),
 

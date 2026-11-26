@@ -1,6 +1,11 @@
 package ru.alfastrah.test
 
 import ru.alfastrah.test.pages.MainPage
+import ru.alfastrah.test.pages.osago.EosagoLandingPage
+import ru.alfastrah.test.pages.osago.OsagoCalcPage
+import ru.alfastrah.test.pages.osago.OsagoCheckPage
+import ru.alfastrah.test.pages.osago.OsagoLandingPage
+import ru.alfastrah.test.pages.osago.OsagoProlongationPage
 
 /**
  * Ленивый реестр page object'ов. Каждый новый page object регистрируется здесь как `by lazy { ... }`.
@@ -8,4 +13,11 @@ import ru.alfastrah.test.pages.MainPage
 class TestContext(val testData: TestData) {
 
     val mainPage: MainPage by lazy { MainPage(testData) }
+
+    // ОСАГО
+    val osagoLandingPage: OsagoLandingPage by lazy { OsagoLandingPage() }
+    val eosagoLandingPage: EosagoLandingPage by lazy { EosagoLandingPage() }
+    val osagoCalcPage: OsagoCalcPage by lazy { OsagoCalcPage() }
+    val osagoProlongationPage: OsagoProlongationPage by lazy { OsagoProlongationPage() }
+    val osagoCheckPage: OsagoCheckPage by lazy { OsagoCheckPage() }
 }

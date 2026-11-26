@@ -63,5 +63,6 @@ tasks.test {
     systemProperty("test.isRemote", System.getProperty("test.isRemote") ?: "")
     systemProperty("test.env", System.getProperty("test.env") ?: "")
     systemProperty("test.device", System.getProperty("test.device") ?: "")
+    systemProperty("test.blockHosts", System.getProperty("test.blockHosts") ?: "")
     systemProperty("test.selenoidHost", System.getProperty("test.selenoidHost") ?: "")
 }

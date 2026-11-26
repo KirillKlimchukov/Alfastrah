@@ -60,7 +60,9 @@ class SelenideInitializer(
         Configuration.headless = false
         Configuration.pageLoadTimeout = 120_000L
         Configuration.timeout = 10_000
-        Configuration.pageLoadStrategy = "normal"
+        // eager: open() возвращается после DOMContentLoaded, не дожидаясь картинок/счётчиков/чат-виджета.
+        // Готовность страницы подтверждают явные ожидания в checkThePageIsLoaded().
+        Configuration.pageLoadStrategy = "eager"
         Configuration.reportsFolder = "build/allure-results/screenshots"
 
         configureRemoteCapabilities(testInfo, testData)

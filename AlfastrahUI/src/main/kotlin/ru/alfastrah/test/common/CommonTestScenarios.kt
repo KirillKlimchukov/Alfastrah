@@ -10,5 +10,22 @@ fun openMainPage(testContext: TestContext) =
     allureStep("Открываем главную страницу сайта") {
         testContext.mainPage
             .openPage()
+            .closeCookieBannerIfShown()
+            .checkThePageIsLoaded()
+    }
+
+fun openOsagoLanding(testContext: TestContext) =
+    allureStep("Открываем лендинг «ОСАГО»") {
+        testContext.osagoLandingPage
+            .openPage()
+            .closeCookieBannerIfShown()
+            .checkThePageIsLoaded()
+    }
+
+fun openEosagoLanding(testContext: TestContext) =
+    allureStep("Открываем лендинг «Е-ОСАГО»") {
+        testContext.eosagoLandingPage
+            .openPage()
+            .closeCookieBannerIfShown()
             .checkThePageIsLoaded()
     }
