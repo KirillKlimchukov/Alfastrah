@@ -1,6 +1,9 @@
 package ru.alfastrah.test
 
+import ru.alfastrah.test.enums.ProductCalc
 import ru.alfastrah.test.pages.MainPage
+import ru.alfastrah.test.pages.ProductCalcPage
+import ru.alfastrah.test.pages.travel.VzrCalcPage
 import ru.alfastrah.test.pages.osago.EosagoLandingPage
 import ru.alfastrah.test.pages.osago.OsagoCalcPage
 import ru.alfastrah.test.pages.osago.OsagoCheckPage
@@ -20,4 +23,10 @@ class TestContext(val testData: TestData) {
     val osagoCalcPage: OsagoCalcPage by lazy { OsagoCalcPage() }
     val osagoProlongationPage: OsagoProlongationPage by lazy { OsagoProlongationPage() }
     val osagoCheckPage: OsagoCheckPage by lazy { OsagoCheckPage() }
+
+    // Путешествия
+    val vzrCalcPage: VzrCalcPage by lazy { VzrCalcPage() }
+
+    // Калькуляторы остальных продуктов — универсальная страница по реестру ProductCalc
+    fun productCalcPage(calc: ProductCalc): ProductCalcPage = ProductCalcPage(calc)
 }

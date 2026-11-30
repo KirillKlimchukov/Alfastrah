@@ -13,7 +13,7 @@ enum class Device(
     val emulatedDeviceName: String?
 ) {
     DESKTOP(1440, 900, null),
-    TABLET(820, 1180, "iPad Air"),
+    TABLET(820, 1180, null),
     MOBILE(390, 844, "iPhone 12 Pro");
 
     val browserSize: String get() = "${width}x$height"
@@ -21,7 +21,19 @@ enum class Device(
     val isMobileLayout: Boolean get() = this != DESKTOP
 
     fun applyTo(options: ChromeOptions) {
-        emulatedDeviceName?.let { options.setExperimentalOption("mobileEmulation", mapOf("deviceName" to it)) }
+        when {
+            emulatedDeviceName != null ->
+                options.setExperimentalOption("mobileEmulation", mapOf("deviceName" to emulatedDeviceName))
+            // Планшета нет в каталоге устройств chromedriver — задаём метрики и UA вручную (iPad Air).
+            this == TABLET -> options.setExperimentalOption(
+                "mobileEmulation",
+                mapOf(
+                    "deviceMetrics" to mapOf("width" to width, "height" to height, "pixelRatio" to 2.0, "touch" to true),
+                    "userAgent" to "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 " +
+                        "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+                )
+            )
+        }
     }
 
     companion object {

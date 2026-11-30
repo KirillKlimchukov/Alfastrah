@@ -30,7 +30,9 @@ open class SuiteBase {
 
     fun setUp(testInfo: TestInfo) {
 
-        Logger.startTestLog(testInfo.testMethod.map { it.name }.orElse(testInfo.displayName)!!)
+        // У параметризованных тестов имя метода одинаково — добавляем displayName, чтобы логи не затирали друг друга
+        val methodName = testInfo.testMethod.map { it.name }.orElse(testInfo.displayName)!!
+        Logger.startTestLog(if (testInfo.displayName.startsWith("[")) "${methodName}_${testInfo.displayName}" else methodName)
         initSelenide(testInfo)
 
     }

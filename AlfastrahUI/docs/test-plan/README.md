@@ -7,9 +7,8 @@
 
 ## Статус
 
-Создан каркас проекта (SuiteBase, TestContext, TestData, SelenideInitializer,
-Allure/Logger, BasePage, скиллы и конвенции). Тестов клиентских путей пока нет, кроме эталонного
-`MainPageTest`. Локаторы `MainPage` не проверены на живом сайте.
+Каркас готов. Автоматизированы входы и страницы ОСАГО и доступность калькуляторов ещё 11 продуктов
+(`CalculatorsAvailabilityTest`). Карта путей и статусы — в [`JOURNEYS.md`](JOURNEYS.md).
 
 ## Следующие шаги
 
