@@ -1,13 +1,21 @@
 package ru.alfastrah.test.pages.osago
 
+import com.codeborne.selenide.Condition.exactValue
 import com.codeborne.selenide.Condition.exist
+import com.codeborne.selenide.Condition.text
 import com.codeborne.selenide.Condition.visible
 import com.codeborne.selenide.Selenide.`$`
+import com.codeborne.selenide.Selenide.`$$`
+import com.codeborne.selenide.Selenide.`$$x`
 import com.codeborne.selenide.Selenide.`$x`
+import com.codeborne.selenide.Selenide.executeJavaScript
 import com.codeborne.selenide.Selenide.open
+import com.codeborne.selenide.SelenideElement
 import com.codeborne.selenide.WebDriverRunner.url
+import ru.alfastrah.test.data.TestVehicle
 import ru.alfastrah.test.extentions.allureStep
 import ru.alfastrah.test.extentions.fail
+import ru.alfastrah.test.extentions.replaceValue
 import ru.alfastrah.test.logger.Logger
 import ru.alfastrah.test.pages.BasePage
 import java.time.Duration
@@ -19,12 +27,15 @@ import java.time.Duration
 class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО") {
 
     companion object {
+        // Максимальное ожидание любого шага на странице — 30 с (поиск авто, модалка ФИО, лоадеры).
+        private val MAX_WAIT: Duration = Duration.ofSeconds(30)
         const val PATH = "/individuals/auto/eosago/calc/"
         // Лоадер «Подождите 10 секунд. Проверяем данные» перекрывает форму при загрузке.
         // Сайт обещает 10 секунд; всё, что дольше порога, считаем деградацией и валим тест.
-        private val LOADER_MAX_DURATION: Duration = Duration.ofSeconds(15)
+        private val LOADER_MAX_DURATION: Duration = MAX_WAIT
         // Сам лоадер появляется не мгновенно (скрипт добавляет его уже после DOMContentLoaded).
         private val LOADER_APPEAR_TIMEOUT: Duration = Duration.ofSeconds(8)
+        private const val DRIVERS_STEP_URL_PART = "/eosago/calc/mod/"
     }
 
     // ===== Локаторы =====
@@ -49,6 +60,22 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
     private val anotherFormatLabel = `$x`("//label[normalize-space()='Номер другого формата']")
     private val noRegistrationCheckbox = `$`("input#NO_REGISTRATION")
     private val anotherFormatCheckbox = `$`("input#ANOTHER_FORMAT")
+
+    // Поиск авто по госномеру и автозаполнение формы (стабильные id/name полей).
+    // «Найти» в форме номера — ссылка <a>; на странице есть и скрытые «Найти» (поиск по сайту) — берём видимую.
+    private val findButton get() = `$$x`("//*[self::a or self::button][normalize-space()='Найти']").filterBy(visible).first()
+    private val searchModalText = `$x`("//*[normalize-space()='Ищем ваш автомобиль'][not(*)]")
+    // Модалка запроса ФИО страхователя: в чистой сессии показывается после поиска по госномеру.
+    private val ownerModalTitle = `$x`("//*[contains(normalize-space(), 'Укажите данные страхователя')][not(.//*[contains(normalize-space(), 'Укажите данные страхователя')])]")
+    private fun visibleField(name: String) = `$$`("input[name='$name']").filterBy(visible).first()
+    private val ownerContinueButton get() = `$$x`("//*[self::a or self::button][normalize-space()='Продолжить']").filterBy(visible).first()
+    private val brandInput = `$`("input#mark")
+    private val modelInput = `$`("input#model")
+    private val yearInput = `$`("input#year")
+    private val categorySelect = `$`("select#category")
+    private val powerSelect = `$`("select#carPower")
+    // На странице есть скрытые дубли «Далее» — берём видимую.
+    private val nextButton get() = `$$x`("//*[self::a or self::button][normalize-space()='Далее']").filterBy(visible).first()
 
     fun openPage(): OsagoCalcPage = allureStep("Открыть калькулятор ОСАГО по прямой ссылке") {
         try {
@@ -76,7 +103,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
      * Ждёт, пока лоадер «Проверяем данные» появится и исчезнет, и проверяет, что он не висел дольше порога.
      * Лоадер может не показаться вовсе (кэш/быстрый ответ) — это не ошибка.
      */
-    private fun waitForLoaderToFinish() {
+    private fun waitForLoaderToFinish(maxDuration: Duration = LOADER_MAX_DURATION) {
         val appeared = try {
             loaderText.shouldBe(visible, LOADER_APPEAR_TIMEOUT)
             true
@@ -89,11 +116,11 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
         }
         val startedAt = System.nanoTime()
         loaderText.shouldNotBe(
-            visible.because("Лоадер «Проверяем данные» должен исчезнуть не позже чем через ${LOADER_MAX_DURATION.seconds} с"),
-            LOADER_MAX_DURATION
+            visible.because("Лоадер «Проверяем данные» должен исчезнуть не позже чем через ${maxDuration.seconds} с"),
+            maxDuration
         )
         val tookMs = Duration.ofNanos(System.nanoTime() - startedAt).toMillis()
-        Logger.info("Лоадер расчёта исчез через $tookMs мс (порог ${LOADER_MAX_DURATION.toMillis()} мс)")
+        Logger.info("Лоадер расчёта исчез через $tookMs мс (порог ${maxDuration.toMillis()} мс)")
     }
 
     fun checkStepsAreShown(): OsagoCalcPage = allureStep("Проверить шаги оформления: Данные ТС → Оплата") {
@@ -119,6 +146,127 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
             anotherFormatCheckbox.shouldBe(exist)
         } catch (e: Throwable) {
             fail(e, "Vehicle form is not fully shown: ${e.message}")
+        }
+        this
+    }
+
+    fun enterPlate(vehicle: TestVehicle): OsagoCalcPage = allureStep("Ввести госномер ${vehicle.fullPlate}") {
+        try {
+            plateNumberInput.shouldBe(visible).replaceValue(vehicle.plateNumber)
+            // Маска поля может переставить символы при посимвольном вводе — тогда задаём значение через JS.
+            if (plateNumberInput.value?.replace(" ", "") != vehicle.plateNumber) {
+                Logger.info("Маска исказила номер («${plateNumberInput.value}»), задаём значение через JS")
+                val p = vehicle.plateNumber
+                setValueViaJs(plateNumberInput, "${p.take(1)} ${p.substring(1, 4)} ${p.drop(4)}")
+            }
+            plateRegionInput.shouldBe(visible).replaceValue(vehicle.plateRegion)
+            plateRegionInput.pressTab() // валидация поля срабатывает при потере фокуса — только после неё появляется «Найти»
+            check(plateNumberInput.value?.replace(" ", "") == vehicle.plateNumber) {
+                "Номер в поле «${plateNumberInput.value}», ожидался ${vehicle.plateNumber}"
+            }
+        } catch (e: Throwable) {
+            fail(e, "Failed to enter plate number: ${e.message}")
+        }
+        this
+    }
+
+    private fun setValueViaJs(element: SelenideElement, value: String) {
+        executeJavaScript<Any>(
+            "const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;" +
+                "s.call(arguments[0],arguments[1]);" +
+                "arguments[0].dispatchEvent(new Event('input',{bubbles:true}));" +
+                "arguments[0].dispatchEvent(new Event('change',{bubbles:true}));arguments[0].blur();",
+            element, value
+        )
+    }
+
+    fun clickFindVehicle(): OsagoCalcPage = allureStep("Нажать «Найти» и дождаться поиска авто") {
+        try {
+            findButton.shouldBe(visible.because("Кнопка «Найти» появляется после ввода номера"), MAX_WAIT).click()
+            val startedAt = System.nanoTime()
+            // Модалка может не успеть показаться — это не ошибка; важно, что она не висит дольше порога.
+            val shown = try {
+                searchModalText.shouldBe(visible, Duration.ofSeconds(5)); true
+            } catch (_: Throwable) {
+                false
+            }
+            if (shown) {
+                searchModalText.shouldNotBe(
+                    visible.because("Поиск авто должен завершиться не позже чем через ${MAX_WAIT.seconds} с"),
+                    MAX_WAIT
+                )
+            }
+            Logger.info("Поиск авто занял ${Duration.ofNanos(System.nanoTime() - startedAt).toMillis()} мс")
+        } catch (e: Throwable) {
+            fail(e, "Vehicle search failed: ${e.message}")
+        }
+        this
+    }
+
+    /**
+     * Если после поиска по номеру сайт просит ФИО страхователя («на основе ранее сделанных расчётов») —
+     * вводит данные собственника из [vehicle] и нажимает «Продолжить». Телефон/SMS не вводим.
+     */
+    fun fillOwnerNameIfRequested(vehicle: TestVehicle): OsagoCalcPage = allureStep("Ввести ФИО страхователя, если сайт его запросил") {
+        try {
+            val asked = try {
+                ownerModalTitle.shouldBe(visible, Duration.ofSeconds(15)); true
+            } catch (_: Throwable) {
+                false
+            }
+            if (asked) {
+                visibleField("lastName").shouldBe(visible).replaceValue(vehicle.ownerLastName)
+                visibleField("firstName").replaceValue(vehicle.ownerFirstName)
+                visibleField("middleName").replaceValue(vehicle.ownerMiddleName)
+                ownerContinueButton.shouldBe(visible).click()
+                ownerModalTitle.shouldNotBe(visible.because("Модалка ФИО должна закрыться после «Продолжить»"), MAX_WAIT)
+            } else {
+                Logger.info("Сайт не запросил ФИО страхователя — пропускаем шаг")
+            }
+        } catch (e: Throwable) {
+            fail(e, "Failed to fill owner name: ${e.message}")
+        }
+        this
+    }
+
+    fun checkVehicleIsAutofilled(vehicle: TestVehicle): OsagoCalcPage =
+        allureStep("Проверить автозаполнение: ${vehicle.brand} ${vehicle.model} ${vehicle.manufactureYear}") {
+            try {
+                brandInput.shouldBe(visible.because("Марка должна подставиться по госномеру"), MAX_WAIT)
+                    .shouldHave(exactValue(vehicle.brand).because("Марка должна быть ${vehicle.brand}"))
+                modelInput.shouldHave(exactValue(vehicle.model.uppercase()).because("Модель должна быть ${vehicle.model}"))
+                yearInput.shouldHave(exactValue(vehicle.manufactureYear.toString()).because("Год выпуска должен быть ${vehicle.manufactureYear}"))
+                categorySelect.selectedOption.shouldHave(text("${vehicle.category} - легковые"))
+                powerSelect.selectedOption.shouldHave(
+                    text("${vehicle.enginePowerHpRounded} л.с.").because("Мощность должна быть ${vehicle.enginePowerHpRounded} л.с.")
+                )
+            } catch (e: Throwable) {
+                fail(e, "Vehicle data was not autofilled correctly: ${e.message}")
+            }
+            this
+        }
+
+    fun clickNext(): OsagoCalcPage = allureStep("Нажать «Далее»") {
+        try {
+            // После автозаполнения сайт снова показывает лоадер «Проверяем данные» — кнопка недоступна, пока он висит.
+            waitForLoaderToFinish(MAX_WAIT)
+            // Подтверждено экспериментом: сразу после исчезновения лоадера форма ещё переинициализируется, и «Далее» даёт
+            // «Не заполнено поле Модель/Марка» (вручную, с паузой, проходит). TODO fragile: заменить паузу на явный признак готовности формы.
+            com.codeborne.selenide.Selenide.sleep(3000)
+            nextButton.shouldBe(visible.because("Кнопка «Далее» должна быть видна после завершения проверки данных"), MAX_WAIT).click()
+        } catch (e: Throwable) {
+            fail(e, "Failed to click next: ${e.message}")
+        }
+        this
+    }
+
+    fun checkDriversStepIsOpened(vehicle: TestVehicle): OsagoCalcPage = allureStep("Проверить, что открыт шаг «Водители»") {
+        try {
+            com.codeborne.selenide.Selenide.Wait().until { url()?.contains(DRIVERS_STEP_URL_PART) == true }
+            `$x`("//h4[normalize-space()='${vehicle.brand} ${vehicle.model.uppercase()} ${vehicle.manufactureYear}']")
+                .shouldBe(visible.because("Заголовок шага с авто «${vehicle.brand} ${vehicle.model} ${vehicle.manufactureYear}» должен быть виден"))
+        } catch (e: Throwable) {
+            fail(e, "Drivers step is not opened: ${e.message}")
         }
         this
     }

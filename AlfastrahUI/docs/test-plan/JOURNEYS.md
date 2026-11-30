@@ -9,7 +9,8 @@
 |---|---|---|
 | ОСАГО: калькулятор (шаг 1 «Данные ТС») | `/individuals/auto/eosago/calc/` | ✅ входы с главной (карточка, меню, футер), лендингов ОСАГО/Е-ОСАГО; прямая ссылка |
 | ОСАГО: продление, проверка полиса | `/individuals/auto/osago/prolongation/`, `.../proverit-osago-onlayn/` | ✅ страницы открываются |
-| ОСАГО: шаги 2–5 (водители → оплата) | — | ⬜ |
+| ОСАГО: госномер → автозаполнение → шаг «Водители» | `/individuals/auto/eosago/calc/mod/` | ✅ `OsagoCalcJourneyTest` (DESKTOP) |
+| ОСАГО: шаги 2–5 (водители → оплата), цена | — | ⬜ |
 | КАСКО: калькулятор | `/individuals/auto/kasko/calc/` | 🔶 |
 | КАСКО: лендинг, продление, рейтинг | `/individuals/auto/kasko/`, `.../prolongation/order/`, `.../rating/` | ⬜ |
 | Зелёная карта | `/individuals/auto/blue-card/` | ⬜ |
