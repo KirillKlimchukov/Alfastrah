@@ -7,6 +7,7 @@ import ru.alfastrah.test.pages.travel.VzrCalcPage
 import ru.alfastrah.test.pages.osago.EosagoLandingPage
 import ru.alfastrah.test.pages.osago.OsagoCalcPage
 import ru.alfastrah.test.pages.osago.OsagoCheckPage
+import ru.alfastrah.test.pages.osago.OsagoDriversPage
 import ru.alfastrah.test.pages.osago.OsagoLandingPage
 import ru.alfastrah.test.pages.osago.OsagoProlongationPage
 
@@ -21,6 +22,7 @@ class TestContext(val testData: TestData) {
     val osagoLandingPage: OsagoLandingPage by lazy { OsagoLandingPage() }
     val eosagoLandingPage: EosagoLandingPage by lazy { EosagoLandingPage() }
     val osagoCalcPage: OsagoCalcPage by lazy { OsagoCalcPage() }
+    val osagoDriversPage: OsagoDriversPage by lazy { OsagoDriversPage() }
     val osagoProlongationPage: OsagoProlongationPage by lazy { OsagoProlongationPage() }
     val osagoCheckPage: OsagoCheckPage by lazy { OsagoCheckPage() }
 
