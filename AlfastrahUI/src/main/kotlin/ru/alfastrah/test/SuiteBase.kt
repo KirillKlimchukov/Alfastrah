@@ -47,6 +47,8 @@ open class SuiteBase {
 
             Selenide.open()
         }
+        // CDP-команда действует на конкретный драйвер потока, лок не нужен
+        SelenideInitializer(testData).applyExtraHeaders()
     }
 
     @AfterEach

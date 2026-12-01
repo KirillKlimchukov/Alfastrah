@@ -1,6 +1,7 @@
 package ru.alfastrah.test.initializers
 
 import com.codeborne.selenide.Configuration
+import com.codeborne.selenide.WebDriverRunner
 import com.codeborne.selenide.logevents.LogEvent
 import com.codeborne.selenide.logevents.LogEvent.EventStatus
 import com.codeborne.selenide.logevents.LogEventListener
@@ -8,6 +9,8 @@ import com.codeborne.selenide.logevents.SelenideLogger
 import io.github.bonigarcia.wdm.WebDriverManager
 import io.qameta.allure.selenide.AllureSelenide
 import org.junit.jupiter.api.TestInfo
+import org.openqa.selenium.remote.Augmenter
+import org.openqa.selenium.chromium.HasCdp
 import org.openqa.selenium.logging.LogType
 import org.openqa.selenium.logging.LoggingPreferences
 import org.openqa.selenium.remote.DesiredCapabilities
@@ -90,6 +93,26 @@ class SelenideInitializer(
             })
             Configuration.browserCapabilities = capabilities
         }
+    }
+
+    /**
+     * Добавляет кастомный заголовок ко всем HTTP-запросам браузера через CDP (Network.setExtraHTTPHeaders).
+     * Вызывать после старта драйвера (Selenide.open()) и до первого перехода на сайт.
+     */
+    fun applyExtraHeaders(): SelenideInitializer {
+        if (testData.curatorHeaderName.isBlank()) return this
+
+        val driver = Augmenter().augment(WebDriverRunner.getWebDriver())
+        val cdp = driver as? HasCdp
+            ?: throw IllegalStateException("Драйвер не поддерживает CDP: заголовок ${testData.curatorHeaderName} не передать")
+
+        cdp.executeCdpCommand("Network.enable", emptyMap())
+        cdp.executeCdpCommand(
+            "Network.setExtraHTTPHeaders",
+            mapOf("headers" to mapOf(testData.curatorHeaderName to testData.curatorHeaderValue))
+        )
+        Logger.info("Добавлен заголовок ${testData.curatorHeaderName} для всех запросов браузера")
+        return this
     }
 
     fun setupWebDriverManager(): SelenideInitializer {

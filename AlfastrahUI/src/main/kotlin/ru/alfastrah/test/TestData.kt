@@ -22,6 +22,11 @@ class TestData {
     val remoteSelenoidHost: String = System.getProperty("test.selenoidHost").orEmpty()
     val baseUrl = environment.baseUrl
 
+    // Заголовок для прохода через куратор: -Dtest.curatorHeaderName=... -Dtest.curatorHeaderValue=...
+    // Пустое имя отключает передачу заголовка.
+    val curatorHeaderName: String = System.getProperty("test.curatorHeaderName") ?: "x-clientwaytesting"
+    val curatorHeaderValue: String = System.getProperty("test.curatorHeaderValue") ?: "selenoid"
+
     val random = (111111..999999).random()
 
     // Данные клиента для сценариев расчёта добавлять сюда data class'ами по мере появления сценариев
