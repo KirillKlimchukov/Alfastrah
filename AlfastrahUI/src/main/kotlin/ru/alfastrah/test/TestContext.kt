@@ -4,6 +4,7 @@ import ru.alfastrah.test.enums.ProductCalc
 import ru.alfastrah.test.pages.MainPage
 import ru.alfastrah.test.pages.ProductCalcPage
 import ru.alfastrah.test.pages.housing.FlatCalcPage
+import ru.alfastrah.test.pages.housing.MortgageCalcPage
 import ru.alfastrah.test.pages.life.AccidentCalcPage
 import ru.alfastrah.test.pages.life.MiteCalcPage
 import ru.alfastrah.test.pages.travel.VzrCalcPage
@@ -34,6 +35,7 @@ class TestContext(val testData: TestData) {
 
     // Жильё
     val flatCalcPage: FlatCalcPage by lazy { FlatCalcPage() }
+    val mortgageCalcPage: MortgageCalcPage by lazy { MortgageCalcPage() }
 
     // Здоровье и жизнь
     val miteCalcPage: MiteCalcPage by lazy { MiteCalcPage() }
