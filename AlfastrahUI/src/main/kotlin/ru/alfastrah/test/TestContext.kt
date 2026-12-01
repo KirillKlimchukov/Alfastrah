@@ -4,6 +4,7 @@ import ru.alfastrah.test.enums.ProductCalc
 import ru.alfastrah.test.pages.MainPage
 import ru.alfastrah.test.pages.ProductCalcPage
 import ru.alfastrah.test.pages.housing.FlatCalcPage
+import ru.alfastrah.test.pages.life.AccidentCalcPage
 import ru.alfastrah.test.pages.life.MiteCalcPage
 import ru.alfastrah.test.pages.travel.VzrCalcPage
 import ru.alfastrah.test.pages.osago.EosagoLandingPage
@@ -36,6 +37,7 @@ class TestContext(val testData: TestData) {
 
     // Здоровье и жизнь
     val miteCalcPage: MiteCalcPage by lazy { MiteCalcPage() }
+    val accidentCalcPage: AccidentCalcPage by lazy { AccidentCalcPage() }
 
     // Калькуляторы остальных продуктов — универсальная страница по реестру ProductCalc
     fun productCalcPage(calc: ProductCalc): ProductCalcPage = ProductCalcPage(calc)
