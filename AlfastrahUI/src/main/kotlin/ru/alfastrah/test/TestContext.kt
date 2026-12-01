@@ -3,6 +3,8 @@ package ru.alfastrah.test
 import ru.alfastrah.test.enums.ProductCalc
 import ru.alfastrah.test.pages.MainPage
 import ru.alfastrah.test.pages.ProductCalcPage
+import ru.alfastrah.test.pages.housing.FlatCalcPage
+import ru.alfastrah.test.pages.life.MiteCalcPage
 import ru.alfastrah.test.pages.travel.VzrCalcPage
 import ru.alfastrah.test.pages.osago.EosagoLandingPage
 import ru.alfastrah.test.pages.osago.OsagoCalcPage
@@ -28,6 +30,12 @@ class TestContext(val testData: TestData) {
 
     // Путешествия
     val vzrCalcPage: VzrCalcPage by lazy { VzrCalcPage() }
+
+    // Жильё
+    val flatCalcPage: FlatCalcPage by lazy { FlatCalcPage() }
+
+    // Здоровье и жизнь
+    val miteCalcPage: MiteCalcPage by lazy { MiteCalcPage() }
 
     // Калькуляторы остальных продуктов — универсальная страница по реестру ProductCalc
     fun productCalcPage(calc: ProductCalc): ProductCalcPage = ProductCalcPage(calc)
