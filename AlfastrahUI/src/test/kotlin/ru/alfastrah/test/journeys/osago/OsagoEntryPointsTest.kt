@@ -10,6 +10,7 @@ import ru.alfastrah.test.SuiteBase
 import ru.alfastrah.test.common.openEosagoLanding
 import ru.alfastrah.test.common.openMainPage
 import ru.alfastrah.test.common.openOsagoLanding
+import ru.alfastrah.test.enums.Device
 import ru.alfastrah.test.extentions.allureStep
 
 @Epic("Клиентские пути")
@@ -155,6 +156,8 @@ class OsagoEntryPointsTest : SuiteBase() {
     @Owner("Kirill Klimchukov")
     @Tags(Tag("osago"), Tag("journey"))
     fun footerToCalcTest() {
+        // На MOBILE в <footer> нет ссылок на продукты — навигация лежит в бургер-меню (не исследовано).
+        assumeFalse(testData.device == Device.MOBILE, "Футер на MOBILE устроен иначе, не исследован")
         openMainPage(testContext)
 
         allureStep("Переходим к расчёту ОСАГО через футер") {

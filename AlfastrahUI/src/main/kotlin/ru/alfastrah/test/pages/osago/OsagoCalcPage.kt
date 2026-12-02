@@ -4,6 +4,8 @@ import com.codeborne.selenide.Condition.exactValue
 import com.codeborne.selenide.Condition.exist
 import com.codeborne.selenide.Condition.text
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.CollectionCondition.sizeGreaterThan
+import ru.alfastrah.test.enums.Device
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$$`
 import com.codeborne.selenide.Selenide.`$$x`
@@ -51,8 +53,11 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
     // Шаги мастера. Тег div + точный текст (классы вёрстки не используем).
     private fun stepLabel(name: String) = `$x`("//div[normalize-space()='$name'][not(*)]")
-
     private val plateNumberInput = `$`("input#AUTO_NUMBER")
+    // Мобильная/планшетная раскладка: вместо трёх полей (номер/регион/страна) — одно общее поле «A111AA | 111».
+    private val plateFullInput = `$`("input[name='AUTO_NUMBER_FULL']")
+    // Поле номера в любой раскладке: якорь готовности формы.
+    private val anyPlateInput = `$`("input#AUTO_NUMBER, input[name='AUTO_NUMBER_FULL']")
     private val plateRegionInput = `$`("input[name='AUTO_REGION']")
     private val plateCountryInput = `$`("input[name='AUTO_COUNTRY']")
     // Сами чекбоксы стилизованы, поэтому проверяем видимость по подписям.
@@ -92,7 +97,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
             check(url()?.contains(PATH) == true) { "Открылся не калькулятор ОСАГО: ${url()}" }
             heading.shouldBe(visible.because("Заголовок «Калькулятор ОСАГО от лидера рынка» должен быть виден"))
             waitForLoaderToFinish()
-            plateNumberInput.shouldBe(visible.because("Поле номера авто должно быть доступно после завершения загрузки формы"))
+            anyPlateInput.shouldBe(visible.because("Поле номера авто должно быть доступно после завершения загрузки формы"))
         } catch (e: Throwable) {
             fail(e, "OSAGO calculator is not fully loaded: ${e.message}")
         }
@@ -125,8 +130,17 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
     fun checkStepsAreShown(): OsagoCalcPage = allureStep("Проверить шаги оформления: Данные ТС → Оплата") {
         try {
-            listOf("Данные ТС", "Водители", "Страхователь", "Документы ТС", "Оплата").forEach {
-                stepLabel(it).shouldBe(visible.because("Шаг «$it» должен отображаться в мастере расчёта"))
+            val steps = listOf("Данные ТС", "Водители", "Страхователь", "Документы ТС", "Оплата")
+            if (Device.current == Device.MOBILE) {
+                // Мобильный степпер: подпись видна только у текущего шага (span-заголовок над полосками),
+                // остальные шаги — полоски без текста; их проверяем по data-analytics-name.
+                `$$x`("//span[normalize-space()='Данные ТС']").filterBy(visible)
+                    .shouldHave(sizeGreaterThan(0).because("Текущий шаг «Данные ТС» должен быть виден"))
+                steps.forEach {
+                    `$$`("[data-analytics-name='$it']").shouldHave(sizeGreaterThan(0).because("Шаг «$it» должен быть в мастере расчёта"))
+                }
+            } else {
+                steps.forEach { stepLabel(it).shouldBe(visible.because("Шаг «$it» должен отображаться в мастере расчёта")) }
             }
         } catch (e: Throwable) {
             fail(e, "Calculator steps are not shown: ${e.message}")
@@ -136,10 +150,21 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
     fun checkVehicleFormIsShown(): OsagoCalcPage = allureStep("Проверить форму «Параметры расчета»: поля номера авто") {
         try {
-            paramsHeading.shouldBe(visible.because("Заголовок «Параметры расчета» должен быть виден"))
-            plateNumberInput.shouldBe(visible.because("Поле номера авто должно быть видно"))
-            plateRegionInput.shouldBe(visible.because("Поле региона должно быть видно"))
-            plateCountryInput.shouldBe(visible.because("Поле страны должно быть видно"))
+            anyPlateInput.shouldBe(visible.because("Поле номера авто должно быть видно"))
+            // На мобильной раскладке заголовок «Параметры расчета» скрыт (hide-in-mobile) — достаточно наличия в DOM.
+            if (Device.current == Device.MOBILE) {
+                paramsHeading.shouldBe(exist.because("Заголовок «Параметры расчета» должен быть в DOM"))
+            } else {
+                paramsHeading.shouldBe(visible.because("Заголовок «Параметры расчета» должен быть виден"))
+            }
+            if (plateFullInput.exists()) {
+                // Компактная раскладка: поля региона/страны нет — одно общее поле «A111AA | 111».
+                Logger.info("Компактная форма номера (AUTO_NUMBER_FULL)")
+            } else {
+                plateNumberInput.shouldBe(visible.because("Поле номера авто должно быть видно"))
+                plateRegionInput.shouldBe(visible.because("Поле региона должно быть видно"))
+                plateCountryInput.shouldBe(visible.because("Поле страны должно быть видно"))
+            }
             noRegistrationLabel.shouldBe(visible.because("Опция «Не поставлен на учет» должна быть видна"))
             anotherFormatLabel.shouldBe(visible.because("Опция «Номер другого формата» должна быть видна"))
             noRegistrationCheckbox.shouldBe(exist)
