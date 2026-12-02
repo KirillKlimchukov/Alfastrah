@@ -1,6 +1,9 @@
 package ru.alfastrah.test.pages
 
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.Selenide
+import com.codeborne.selenide.SelenideElement
+import ru.alfastrah.test.enums.ProductCalc
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$x`
 import com.codeborne.selenide.Selenide.open
@@ -21,7 +24,7 @@ class MainPage(
 ) : BasePage<MainPage>("Главная") {
 
     private companion object {
-        const val MENU_HOVER_ATTEMPTS = 3
+        const val MENU_HOVER_ATTEMPTS = 4
     }
 
     // Любая видимая ссылка в шапке: подтверждает, что страница отрендерилась.
@@ -51,15 +54,94 @@ class MainPage(
      * (при pageLoadStrategy=eager hover может прийтись «в пустоту»). Поэтому наводим повторно,
      * уводя курсор между попытками, пока пункт не станет виден.
      */
-    private fun hoverAutoMenuUntilOpened() {
-        autoMenuItem.shouldBe(visible.because("Пункт меню «Автомобили» должен быть виден"))
+    private fun hoverAutoMenuUntilOpened() = hoverMenuUntilOpened(autoMenuItem, autoMenuOsagoCalcLink)
+
+    private fun hoverMenuUntilOpened(item: SelenideElement, expectedLink: SelenideElement) {
+        // «Прилипшая» шапка при прокрутке меню не раскрывает (readyState не ждём: на живом сайте он не становится complete).
+        Selenide.executeJavaScript<Any>("window.scrollTo(0, 0)")
+        item.shouldBe(visible.because("Пункт меню верхнего уровня должен быть виден"))
         repeat(MENU_HOVER_ATTEMPTS) { attempt ->
-            if (attempt > 0) headerLink.hover()
-            autoMenuItem.hover()
-            if (autoMenuOsagoCalcLink.has(visible, Duration.ofSeconds(3))) return
-            Logger.info("Выпадающее меню «Автомобили» не раскрылось, попытка ${attempt + 1}/$MENU_HOVER_ATTEMPTS")
+            // Шапка иногда «застревает» в полупереходном состоянии (прилипание при скролле): тогда помогает только перезагрузка.
+            if (attempt == MENU_HOVER_ATTEMPTS / 2) {
+                Logger.info("Меню не раскрывается — перезагружаем страницу")
+                Selenide.refresh()
+                Selenide.executeJavaScript<Any>("window.scrollTo(0, 0)")
+                item.shouldBe(visible.because("Пункт меню верхнего уровня должен быть виден после перезагрузки"))
+            }
+            // Уводим курсор с меню перед каждой попыткой: повторный hover по уже «наведённому» пункту событий не даёт.
+            headerLink.hover()
+            item.hover()
+            if (expectedLink.has(visible, Duration.ofSeconds(4))) return
+            Logger.info("Выпадающее меню не раскрылось, попытка ${attempt + 1}/$MENU_HOVER_ATTEMPTS")
         }
     }
+
+    // ===== Входы на калькуляторы остальных продуктов (по реестру ProductCalc) =====
+
+    // Карточка в блоке «Мои полисы → Купить» ведёт прямо в калькулятор (у ВЗР карточка ведёт на лендинг — не входит).
+    private fun productCard(calc: ProductCalc) = `$`("#main-policies-buy a[href$='${calc.path}']")
+
+    // Пункт верхнего уровня меню, в выпадашке которого лежит ссылка на калькулятор.
+    private fun menuItem(menuId: String) = `$x`("//*[@id='$menuId']/a[1]")
+    private fun menuCalcLink(menuId: String, calc: ProductCalc) = `$x`("//*[@id='$menuId']//a[@href='${calc.path}']")
+    private fun footerCalcLink(calc: ProductCalc) = `$x`("//footer//a[@href='${calc.path}']")
+
+    /** Продукты, чьи карточки на главной ведут сразу в калькулятор. */
+    val calcsWithMainCard: Set<ProductCalc> = setOf(ProductCalc.KASKO, ProductCalc.MORTGAGE, ProductCalc.FLAT)
+
+    /** Продукты и раздел меню, в выпадашке которого есть прямая ссылка на их калькулятор. */
+    val calcsInMenu: Map<ProductCalc, String> = mapOf(
+        ProductCalc.KASKO to "nav__item-auto",
+        ProductCalc.FLAT to "nav__item-housing",
+        ProductCalc.MORTGAGE to "nav__item-housing",
+        ProductCalc.TRAVEL_PASSENGERS to "nav__item-travel"
+    )
+
+    /** Продукты, у которых есть ссылка на калькулятор в футере. */
+    val calcsInFooter: Set<ProductCalc> = setOf(
+        ProductCalc.KASKO, ProductCalc.MORTGAGE, ProductCalc.TRAVEL_VZR, ProductCalc.TRAVEL_PASSENGERS
+    )
+
+    fun openCalcFromCard(calc: ProductCalc): ProductCalcPage =
+        allureStep("Нажать карточку «${calc.title}» в блоке «Мои полисы»") {
+            try {
+                check(calc in calcsWithMainCard) { "На главной нет карточки калькулятора «${calc.title}»" }
+                productCard(calc).scrollIntoView("{block: 'center'}")
+                    .shouldBe(visible.because("Карточка «${calc.title}» должна быть видна")).click()
+            } catch (e: Throwable) {
+                fail(e, "Failed to open ${calc.title} from main page card: ${e.message}")
+            }
+            ProductCalcPage(calc)
+        }
+
+    /** Меню раскрывается по hover; на MOBILE/TABLET меню — бургер, раскладка не исследована. */
+    fun openCalcFromMenu(calc: ProductCalc): ProductCalcPage =
+        allureStep("Меню → «${calc.title}»") {
+            try {
+                check(!testData.device.isMobileLayout) { "Меню для мобильной раскладки ещё не реализовано" }
+                val menuId = checkNotNull(calcsInMenu[calc]) { "В меню нет ссылки на калькулятор «${calc.title}»" }
+                val link = menuCalcLink(menuId, calc)
+                hoverMenuUntilOpened(menuItem(menuId), link)
+                link.shouldBe(visible.because("В меню должна быть ссылка на калькулятор «${calc.title}»")).click()
+            } catch (e: Throwable) {
+                fail(e, "Failed to open ${calc.title} from menu: ${e.message}")
+            }
+            ProductCalcPage(calc)
+        }
+
+    fun openCalcFromFooter(calc: ProductCalc): ProductCalcPage =
+        allureStep("Футер → «${calc.title}»") {
+            try {
+                check(calc in calcsInFooter) { "В футере нет ссылки на калькулятор «${calc.title}»" }
+                expandFooterNavigation()
+                // После раскрытия футер сдвигает раскладку — выравниваем ссылку по центру перед кликом.
+                footerCalcLink(calc).shouldBe(visible.because("Ссылка на «${calc.title}» в футере должна быть видна"))
+                    .scrollIntoView("{block: 'center'}").click()
+            } catch (e: Throwable) {
+                fail(e, "Failed to open ${calc.title} from footer: ${e.message}")
+            }
+            ProductCalcPage(calc)
+        }
 
     fun openOsagoCalcFromCard(): OsagoCalcPage = allureStep("Нажать карточку «ОСАГО» в блоке «Мои полисы»") {
         try {

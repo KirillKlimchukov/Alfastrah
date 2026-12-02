@@ -1,6 +1,8 @@
 package ru.alfastrah.test
 
 import ru.alfastrah.test.enums.ProductCalc
+import ru.alfastrah.test.enums.ProductLanding
+import ru.alfastrah.test.pages.ProductLandingPage
 import ru.alfastrah.test.pages.MainPage
 import ru.alfastrah.test.pages.ProductCalcPage
 import ru.alfastrah.test.pages.housing.FlatCalcPage
@@ -43,4 +45,7 @@ class TestContext(val testData: TestData) {
 
     // Калькуляторы остальных продуктов — универсальная страница по реестру ProductCalc
     fun productCalcPage(calc: ProductCalc): ProductCalcPage = ProductCalcPage(calc)
+
+    // Лендинги продуктов — по реестру ProductLanding
+    fun productLandingPage(landing: ProductLanding): ProductLandingPage = ProductLandingPage(landing)
 }
