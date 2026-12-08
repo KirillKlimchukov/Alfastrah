@@ -23,12 +23,18 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
     // «Купить» на странице встречается несколько раз, поэтому скоупим на первый экран:
     // ближайший предок заголовка, в котором есть обе кнопки.
-    private val buyButton = `$x`("//h1/ancestor::*[.//a[normalize-space()='Продлить']][1]//a[normalize-space()='Купить']")
-    private val prolongButton = `$x`("//h1/ancestor::*[.//a[normalize-space()='Купить']][1]//a[normalize-space()='Продлить']")
+    private val buyButton = `$x`(
+        "//h1/ancestor::*[.//a[normalize-space()='Продлить']][1]//a[normalize-space()='Купить']"
+    )
+
+    private val prolongButton = `$x`(
+        "//h1/ancestor::*[.//a[normalize-space()='Купить']][1]//a[normalize-space()='Продлить']"
+    )
 
     fun openPage(): EosagoLandingPage = allureStep("Открыть лендинг Е-ОСАГО по прямой ссылке") {
         try {
             open(PATH)
+
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
             fail(e, "Couldn't open E-OSAGO landing: ${e.message}")
@@ -40,7 +46,9 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
         try {
             check(url()?.contains(PATH) == true) { "Открылся не лендинг Е-ОСАГО: ${url()}" }
             heading.shouldBe(visible.because("Заголовок «Е-ОСАГО — электронный полис ОСАГО» должен быть виден"))
+
             buyButton.shouldBe(visible.because("Кнопка «Купить» в первом экране должна быть видна"))
+
             prolongButton.shouldBe(visible.because("Кнопка «Продлить» в первом экране должна быть видна"))
         } catch (e: Throwable) {
             fail(e, "E-OSAGO landing is not fully loaded: ${e.message}")
@@ -50,7 +58,9 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
     fun clickBuy(): OsagoCalcPage = allureStep("Нажать «Купить»") {
         try {
-            buyButton.shouldBe(visible.because("Кнопка «Купить» должна быть видна")).click()
+            buyButton
+                .shouldBe(visible.because("Кнопка «Купить» должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «Купить»: ${e.message}")
         }
@@ -59,7 +69,9 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
     fun clickProlong(): OsagoProlongationPage = allureStep("Нажать «Продлить»") {
         try {
-            prolongButton.shouldBe(visible.because("Кнопка «Продлить» должна быть видна")).click()
+            prolongButton
+                .shouldBe(visible.because("Кнопка «Продлить» должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «Продлить»: ${e.message}")
         }

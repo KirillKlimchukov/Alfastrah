@@ -18,5 +18,11 @@ enum class ProductLanding(
 ) {
     KASKO("КАСКО", "/individuals/auto/kasko/", "Страхование КАСКО", "Рассчитать стоимость", ProductCalc.KASKO),
     MORTGAGE("Ипотека", "/individuals/housing/mortgage/", "Ипотечное страхование", "Рассчитать", ProductCalc.MORTGAGE),
-    TRAVEL_PASSENGERS("Путешествия → перелёты", "/individuals/travel/", "Туристическая страховка", "Рассчитать", ProductCalc.TRAVEL_PASSENGERS)
+    TRAVEL_PASSENGERS(
+        "Путешествия → перелёты",
+        "/individuals/travel/",
+        "Туристическая страховка",
+        "Рассчитать",
+        ProductCalc.TRAVEL_PASSENGERS
+    )
 }

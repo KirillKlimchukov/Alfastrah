@@ -31,25 +31,46 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     // ===== Локаторы =====
     private val driversHeading = `$x`("//h2[normalize-space()='Водители']")
-    private val limitedModeButton = `$`("label[for='driversNumber-limited']")
-    private val unlimitedModeButton = `$`("label[for='driversNumber-unlimited']")
-    private val addDriverLink = `$x`("//a[normalize-space()='Добавить водителя']")
-    // На странице есть скрытые дубли «Далее» — берём видимую.
-    private val nextButton get() = `$$x`("//*[self::a or self::button][normalize-space()='Далее']").filterBy(visible).first()
 
-    // Блок водителя — контейнер с атрибутом data-driver=N; заголовок «Водитель <span>N</span>» и бейдж «КБМ: 0.46» внутри него.
-    private fun driverTitle(n: Int) = `$$x`("//div[@data-driver='$n']//*[normalize-space()='Водитель $n']").filterBy(visible).first()
-    private fun kbmBadge(n: Int) = `$$x`(
-        "//div[@data-driver='$n']//*[starts-with(normalize-space(), 'КБМ:')][not(*[starts-with(normalize-space(), 'КБМ:')])]"
-    ).filterBy(visible).first()
+    private val limitedModeButton = `$`("label[for='driversNumber-limited']")
+
+    private val unlimitedModeButton = `$`("label[for='driversNumber-unlimited']")
+
+    private val addDriverLink = `$x`("//a[normalize-space()='Добавить водителя']")
+
+    // На странице есть скрытые дубли «Далее» — берём видимую.
+    private val nextButton
+        get() = `$$x`("//*[self::a or self::button][normalize-space()='Далее']")
+            .filterBy(visible)
+            .first()
+
+    // Блок водителя — контейнер с атрибутом data-driver=N;
+    // заголовок «Водитель <span>N</span>» и бейдж «КБМ: 0.46» внутри него.
+    private fun driverTitle(n: Int) =
+        `$$x`("//div[@data-driver='$n']//*[normalize-space()='Водитель $n']")
+            .filterBy(visible)
+            .first()
+
+    private fun kbmBadge(n: Int) =
+        `$$x`(
+            "//div[@data-driver='$n']" +
+                "//*[starts-with(normalize-space(), 'КБМ:')][not(*[starts-with(normalize-space(), 'КБМ:')])]"
+        )
+            .filterBy(visible)
+            .first()
+
     private fun driverField(n: Int, field: String): SelenideElement = `$`("input[name='driver[$n][$field]']")
+
     private fun driverFieldsOnPage() = `$$`("input[name$='[Surname]']")
 
     fun checkThePageIsLoaded(): OsagoDriversPage = allureStep("Проверить, что открыт шаг «Водители»") {
         try {
             com.codeborne.selenide.Selenide.Wait().until { url()?.contains(STEP_URL_PART) == true }
+
             driversHeading.shouldBe(visible.because("Заголовок «Водители» должен быть виден"), MAX_WAIT)
+
             limitedModeButton.shouldBe(visible.because("Переключатель «1 и более» должен быть виден"))
+
             unlimitedModeButton.shouldBe(visible.because("Переключатель «Неограниченно» должен быть виден"))
         } catch (e: Throwable) {
             fail(e, "Drivers step is not fully loaded: ${e.message}")
@@ -59,7 +80,10 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun selectLimitedDrivers(): OsagoDriversPage = allureStep("Выбрать «1 и более» водителей") {
         try {
-            limitedModeButton.shouldBe(visible.because("Переключатель «1 и более» должен быть виден")).click()
+            limitedModeButton
+                .shouldBe(visible.because("Переключатель «1 и более» должен быть виден"))
+                .click()
+
             driverTitle(1).shouldBe(visible.because("При «1 и более» должен быть блок «Водитель 1»"))
         } catch (e: Throwable) {
             fail(e, "Failed to select limited drivers mode: ${e.message}")
@@ -69,45 +93,78 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun selectUnlimitedDrivers(): OsagoDriversPage = allureStep("Выбрать «Неограниченно» водителей") {
         try {
-            unlimitedModeButton.shouldBe(visible.because("Переключатель «Неограниченно» должен быть виден")).click()
-            driverFieldsOnPage().filterBy(visible).shouldHave(
-                com.codeborne.selenide.CollectionCondition.size(0)
-                    .because("При «Неограниченно» блоки водителей должны скрываться")
-            )
+            unlimitedModeButton
+                .shouldBe(visible.because("Переключатель «Неограниченно» должен быть виден"))
+                .click()
+
+            driverFieldsOnPage()
+                .filterBy(visible)
+                .shouldHave(
+                    com.codeborne.selenide.CollectionCondition
+                        .size(0)
+                        .because("При «Неограниченно» блоки водителей должны скрываться")
+                )
         } catch (e: Throwable) {
             fail(e, "Failed to select unlimited drivers mode: ${e.message}")
         }
         this
     }
 
-    /** Заполняет блок водителя [n] (с 1) данными [driver]; стаж задаётся датой выдачи первого ВУ. */
     /** Число блоков водителей, видимых на странице (сайт сам подставляет известных по госномеру водителей). */
     fun visibleDriversCount(): Int = driverFieldsOnPage().filterBy(visible).size()
 
-    fun fillDriver(n: Int, driver: TestDriver): OsagoDriversPage = allureStep("Ввести данные водителя $n: ${driver.fullName}") {
-        try {
-            driverField(n, "Surname").shouldBe(visible.because("Поле фамилии водителя $n должно быть видно")).replaceValue(driver.lastName)
-            driverField(n, "Name").shouldBe(visible.because("Поле имени водителя $n должно быть видно")).replaceValue(driver.firstName)
-            driverField(n, "Patronymic").shouldBe(visible.because("Поле отчества водителя $n должно быть видно")).replaceValue(driver.middleName)
-            driverField(n, "BirthDate").shouldBe(visible.because("Поле даты рождения водителя $n должно быть видно")).replaceValue(driver.birthDate)
-            driverField(n, "Serial").shouldBe(visible.because("Поле серии ВУ водителя $n должно быть видно")).replaceValue(driver.licenseSeriesDigits)
-            driverField(n, "Number").shouldBe(visible.because("Поле номера ВУ водителя $n должно быть видно")).replaceValue(driver.licenseNumber)
-            driverField(n, "DateIssue").shouldBe(visible.because("Поле даты выдачи ВУ водителя $n должно быть видно")).replaceValue(driver.experienceStartDate)
-            driverField(n, "DateIssue").pressTab() // валидация и пересчёт КБМ срабатывают при потере фокуса
-        } catch (e: Throwable) {
-            fail(e, "Failed to fill driver $n: ${e.message}")
+    /** Заполняет блок водителя [n] (с 1) данными [driver]; стаж задаётся датой выдачи первого ВУ. */
+    fun fillDriver(n: Int, driver: TestDriver): OsagoDriversPage =
+        allureStep("Ввести данные водителя $n: ${driver.fullName}") {
+            try {
+                driverField(n, "Surname")
+                    .shouldBe(visible.because("Поле фамилии водителя $n должно быть видно"))
+                    .replaceValue(driver.lastName)
+
+                driverField(n, "Name")
+                    .shouldBe(visible.because("Поле имени водителя $n должно быть видно"))
+                    .replaceValue(driver.firstName)
+
+                driverField(n, "Patronymic")
+                    .shouldBe(visible.because("Поле отчества водителя $n должно быть видно"))
+                    .replaceValue(driver.middleName)
+
+                driverField(n, "BirthDate")
+                    .shouldBe(visible.because("Поле даты рождения водителя $n должно быть видно"))
+                    .replaceValue(driver.birthDate)
+
+                driverField(n, "Serial")
+                    .shouldBe(visible.because("Поле серии ВУ водителя $n должно быть видно"))
+                    .replaceValue(driver.licenseSeriesDigits)
+
+                driverField(n, "Number")
+                    .shouldBe(visible.because("Поле номера ВУ водителя $n должно быть видно"))
+                    .replaceValue(driver.licenseNumber)
+
+                driverField(n, "DateIssue")
+                    .shouldBe(visible.because("Поле даты выдачи ВУ водителя $n должно быть видно"))
+                    .replaceValue(driver.experienceStartDate)
+
+                // Валидация и пересчёт КБМ срабатывают при потере фокуса.
+                driverField(n, "DateIssue").pressTab()
+            } catch (e: Throwable) {
+                fail(e, "Failed to fill driver $n: ${e.message}")
+            }
+            this
         }
-        this
-    }
 
     fun checkDriverIsFilled(n: Int, driver: TestDriver): OsagoDriversPage =
         allureStep("Проверить введённые данные водителя $n") {
             try {
                 // ФИО и ВУ сайт маскирует после ввода, поэтому сверяем только даты.
-                driverField(n, "BirthDate").shouldHave(exactValue(driver.birthDate).because("Дата рождения должна сохраниться"))
-                driverField(n, "DateIssue").shouldHave(
-                    exactValue(driver.experienceStartDate).because("Дата выдачи первого ВУ должна сохраниться")
-                )
+                driverField(n, "BirthDate")
+                    .shouldHave(exactValue(driver.birthDate).because("Дата рождения должна сохраниться"))
+
+                driverField(n, "DateIssue")
+                    .shouldHave(
+                        exactValue(driver.experienceStartDate)
+                            .because("Дата выдачи первого ВУ должна сохраниться")
+                    )
             } catch (e: Throwable) {
                 fail(e, "Driver $n data is not as entered: ${e.message}")
             }
@@ -116,8 +173,10 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun checkKbmIsCalculated(n: Int): OsagoDriversPage = allureStep("Проверить, что для водителя $n рассчитан КБМ") {
         try {
-            val badge = kbmBadge(n).shouldBe(visible.because("Бейдж КБМ водителя $n должен быть виден"), MAX_WAIT)
+            val badge = kbmBadge(n)
+                .shouldBe(visible.because("Бейдж КБМ водителя $n должен быть виден"), MAX_WAIT)
                 .shouldHave(text("КБМ:").because("В бейдже водителя $n должен быть рассчитан КБМ"))
+
             Logger.info("Водитель $n: ${badge.text()}")
         } catch (e: Throwable) {
             fail(e, "KBM is not shown for driver $n: ${e.message}")
@@ -127,7 +186,9 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun clickAddDriver(): OsagoDriversPage = allureStep("Нажать «Добавить водителя»") {
         try {
-            addDriverLink.shouldBe(visible.because("Ссылка «Добавить водителя» должна быть видна")).click()
+            addDriverLink
+                .shouldBe(visible.because("Ссылка «Добавить водителя» должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click add driver: ${e.message}")
         }
@@ -145,7 +206,9 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun clickNext(): OsagoDriversPage = allureStep("Нажать «Далее» на шаге «Водители»") {
         try {
-            nextButton.shouldBe(visible.because("Кнопка «Далее» должна быть видна"), MAX_WAIT).click()
+            nextButton
+                .shouldBe(visible.because("Кнопка «Далее» должна быть видна"), MAX_WAIT)
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click next on drivers step: ${e.message}")
         }

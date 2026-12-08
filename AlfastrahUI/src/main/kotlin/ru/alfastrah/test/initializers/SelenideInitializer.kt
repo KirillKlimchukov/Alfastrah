@@ -32,7 +32,9 @@ class SelenideInitializer(
                 override fun afterEvent(logEvent: LogEvent) {
                     when (logEvent.status) {
                         EventStatus.PASS -> Logger.info("Selenide: ${logEvent.element} ${logEvent.subject}")
-                        EventStatus.FAIL -> Logger.warn("Selenide action failed: ${logEvent.element} ${logEvent.subject}")
+                        EventStatus.FAIL ->
+                            Logger.warn("Selenide action failed: ${logEvent.element} ${logEvent.subject}")
+
                         else -> Logger.debug("Selenide action: ${logEvent.element} ${logEvent.subject}")
                     }
                 }
@@ -104,7 +106,9 @@ class SelenideInitializer(
 
         val driver = Augmenter().augment(WebDriverRunner.getWebDriver())
         val cdp = driver as? HasCdp
-            ?: throw IllegalStateException("Драйвер не поддерживает CDP: заголовок ${testData.curatorHeaderName} не передать")
+            ?: throw IllegalStateException(
+                "Драйвер не поддерживает CDP: заголовок ${testData.curatorHeaderName} не передать"
+            )
 
         cdp.executeCdpCommand("Network.enable", emptyMap())
         cdp.executeCdpCommand(

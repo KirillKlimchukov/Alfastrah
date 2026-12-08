@@ -28,7 +28,12 @@ fun attachScreenshot(name: String = "screenshot") {
                 val rawPath = fileName.substringAfterLast("file:")
                 val decodedPath = URLDecoder.decode(rawPath, StandardCharsets.UTF_8)
                 val file = File(decodedPath)
-                Allure.attachment(sanitizedName, "image/png", file.inputStream(), AttachmentOptions.withFileExtension("png"))
+                Allure.attachment(
+                    sanitizedName,
+                    "image/png",
+                    file.inputStream(),
+                    AttachmentOptions.withFileExtension("png")
+                )
             } else {
                 Logger.info("Screenshot returned null for: $name")
             }

@@ -28,6 +28,7 @@ class OsagoProlongationPage : BasePage<OsagoProlongationPage>("Продлени�
     fun openPage(): OsagoProlongationPage = allureStep("Открыть продление ОСАГО по прямой ссылке") {
         try {
             open(PATH)
+
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
             fail(e, "Couldn't open OSAGO prolongation: ${e.message}")
@@ -35,14 +36,17 @@ class OsagoProlongationPage : BasePage<OsagoProlongationPage>("Продлени�
         this
     }
 
-    fun checkThePageIsLoaded(): OsagoProlongationPage = allureStep("Проверить, что страница продления ОСАГО загружена") {
-        try {
-            check(url()?.contains(PATH) == true) { "Открылась не страница продления ОСАГО: ${url()}" }
-            heading.shouldBe(visible.because("Заголовок «Продлить полис ОСАГО» должен быть виден"))
-            policyNumberInput.shouldBe(visible.because("Поле номера действующего полиса должно быть видно"))
-        } catch (e: Throwable) {
-            fail(e, "OSAGO prolongation page is not fully loaded: ${e.message}")
+    fun checkThePageIsLoaded(): OsagoProlongationPage =
+        allureStep("Проверить, что страница продления ОСАГО загружена") {
+            try {
+                check(url()?.contains(PATH) == true) { "Открылась не страница продления ОСАГО: ${url()}" }
+
+                heading.shouldBe(visible.because("Заголовок «Продлить полис ОСАГО» должен быть виден"))
+
+                policyNumberInput.shouldBe(visible.because("Поле номера действующего полиса должно быть видно"))
+            } catch (e: Throwable) {
+                fail(e, "OSAGO prolongation page is not fully loaded: ${e.message}")
+            }
+            this
         }
-        this
-    }
 }

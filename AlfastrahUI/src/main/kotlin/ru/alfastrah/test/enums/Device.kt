@@ -28,7 +28,12 @@ enum class Device(
             this == TABLET -> options.setExperimentalOption(
                 "mobileEmulation",
                 mapOf(
-                    "deviceMetrics" to mapOf("width" to width, "height" to height, "pixelRatio" to 2.0, "touch" to true),
+                    "deviceMetrics" to mapOf(
+                        "width" to width,
+                        "height" to height,
+                        "pixelRatio" to 2.0,
+                        "touch" to true
+                    ),
                     "userAgent" to "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 " +
                         "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
                 )

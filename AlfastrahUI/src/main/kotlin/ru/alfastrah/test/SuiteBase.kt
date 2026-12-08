@@ -32,7 +32,11 @@ open class SuiteBase {
 
         // У параметризованных тестов имя метода одинаково — добавляем displayName, чтобы логи не затирали друг друга
         val methodName = testInfo.testMethod.map { it.name }.orElse(testInfo.displayName)!!
-        Logger.startTestLog(if (testInfo.displayName.startsWith("[")) "${methodName}_${testInfo.displayName}" else methodName)
+
+        Logger.startTestLog(
+            if (testInfo.displayName.startsWith("[")) "${methodName}_${testInfo.displayName}" else methodName
+        )
+
         initSelenide(testInfo)
 
     }
@@ -74,7 +78,12 @@ open class SuiteBase {
     private fun attachTestLog() {
         val logFile = Logger.finishTestLog()
         if (logFile != null && logFile.exists()) {
-            Allure.attachment("Лог автотеста", "text/plain", logFile.inputStream(), AttachmentOptions.withFileExtension("log"))
+            Allure.attachment(
+                "Лог автотеста",
+                "text/plain",
+                logFile.inputStream(),
+                AttachmentOptions.withFileExtension("log")
+            )
         }
     }
 }

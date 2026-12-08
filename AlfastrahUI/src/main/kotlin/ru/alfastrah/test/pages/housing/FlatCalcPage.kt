@@ -1,14 +1,8 @@
 package ru.alfastrah.test.pages.housing
 
-import com.codeborne.selenide.Condition.enabled
-import com.codeborne.selenide.Condition.matchText
-import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.Condition.*
 import com.codeborne.selenide.Selenide
-import com.codeborne.selenide.Selenide.`$`
-import com.codeborne.selenide.Selenide.`$$`
-import com.codeborne.selenide.Selenide.`$$x`
-import com.codeborne.selenide.Selenide.`$x`
-import com.codeborne.selenide.Selenide.open
+import com.codeborne.selenide.Selenide.*
 import com.codeborne.selenide.SelenideElement
 import com.codeborne.selenide.WebDriverRunner.url
 import org.openqa.selenium.Keys
@@ -46,10 +40,14 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
 
     // Блок цены: рядом с подписью «Стоимость полиса» — «N ₽ / год». Блок дублируется под раскладки, берём видимый.
     private val policyPriceBlock
-        get() = `$$x`("//*[normalize-space()='Стоимость полиса']/ancestor::*[contains(., '₽')][1]").filterBy(visible).first()
+        get() = `$$x`("//*[normalize-space()='Стоимость полиса']/ancestor::*[contains(., '₽')][1]")
+            .filterBy(visible)
+            .first()
 
     // Кнопка продублирована под раскладки — берём видимую.
-    private val checkoutButton get() = `$$x`("//button[normalize-space()='Перейти к оформлению']").filterBy(visible).first()
+    private val checkoutButton
+        get() = `$$x`("//button[normalize-space()='Перейти к оформлению']")
+            .filterBy(visible).first()
 
     fun openPage(): FlatCalcPage = allureStep("Открыть калькулятор страхования квартиры по прямой ссылке") {
         try {
@@ -63,9 +61,20 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
 
     fun checkThePageIsLoaded(): FlatCalcPage = allureStep("Проверить, что калькулятор квартиры загружен") {
         try {
-            check(url()?.contains(PATH) == true) { "Открылся не калькулятор квартиры: ${url()}" }
-            heading.shouldBe(visible.because("Заголовок калькулятора страхования квартиры должен быть виден"))
-            cityInput.shouldBe(visible.because("Поле «Город / н. п.» должно быть видно"))
+            check(url()?.contains(PATH) == true)
+            { "Открылся не калькулятор квартиры: ${url()}" }
+
+            heading
+                .shouldBe(
+                    visible
+                        .because("Заголовок калькулятора страхования квартиры должен быть виден")
+                )
+
+            cityInput
+                .shouldBe(
+                    visible
+                        .because("Поле «Город / н. п.» должно быть видно")
+                )
         } catch (e: Throwable) {
             fail(e, "Flat calculator is not fully loaded: ${e.message}")
         }
@@ -75,55 +84,92 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
     fun checkCheckoutIsBlockedWithoutAddress(): FlatCalcPage =
         allureStep("Проверить, что без адреса переход к оформлению недоступен") {
             try {
-                checkoutButton.scrollIntoView("{block: 'center'}")
-                    .shouldNotBe(enabled.because("Без адреса кнопка «Перейти к оформлению» должна быть неактивна"))
+                checkoutButton
+                    .scrollIntoView("{block: 'center'}")
+                    .shouldNotBe(
+                        enabled
+                            .because("Без адреса кнопка «Перейти к оформлению» должна быть неактивна")
+                    )
             } catch (e: Throwable) {
                 fail(e, "Checkout button is enabled without address: ${e.message}")
             }
             this
         }
 
-    fun fillAddress(address: TestAddress): FlatCalcPage = allureStep("Указать адрес квартиры: ${address.city}, ${address.street}, д. ${address.house}") {
-        try {
-            typeAndPickSuggestion(cityInput, address.city)
-            typeAndPickSuggestion(streetInput, address.street)
-            typeAndPickSuggestion(houseInput, address.house)
-            address.flat?.let { flatInput.scrollIntoView("{block: 'center'}").setValue(it) }
-            // Расчёт стартует по уходу фокуса с последнего поля.
-            // (заголовок «Адрес квартиры» на MOBILE скрыт, поэтому снимаем фокус программно)
-            Selenide.executeJavaScript<Any>("document.activeElement && document.activeElement.blur()")
-        } catch (e: Throwable) {
-            fail(e, "Failed to fill flat address: ${e.message}")
-        }
-        this
-    }
+    fun fillAddress(address: TestAddress): FlatCalcPage =
+        allureStep("Указать адрес квартиры: ${address.city}, ${address.street}, д. ${address.house}") {
+            try {
+                typeAndPickSuggestion(cityInput, address.city)
 
-    fun checkPolicyPriceIsShown(): FlatCalcPage = allureStep("Проверить, что рассчитана стоимость полиса и доступно оформление") {
-        try {
-            policyPriceBlock.scrollIntoView("{block: 'center'}")
-                .shouldHave(matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год").because("После выбора адреса должна появиться стоимость полиса в ₽ / год"))
-            checkoutButton.shouldBe(enabled.because("После расчёта кнопка «Перейти к оформлению» должна стать активной"))
-            Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
-        } catch (e: Throwable) {
-            fail(e, "Flat policy price is not shown: ${e.message}")
+                typeAndPickSuggestion(streetInput, address.street)
+
+                typeAndPickSuggestion(houseInput, address.house)
+
+                address.flat?.let {
+                    flatInput
+                        .scrollIntoView("{block: 'center'}")
+                        .setValue(it)
+                }
+
+                // Расчёт стартует по уходу фокуса с последнего поля.
+                // (заголовок «Адрес квартиры» на MOBILE скрыт, поэтому снимаем фокус программно)
+                Selenide.executeJavaScript<Any>("document.activeElement && document.activeElement.blur()")
+            } catch (e: Throwable) {
+                fail(e, "Failed to fill flat address: ${e.message}")
+            }
+            this
         }
-        this
-    }
+
+    fun checkPolicyPriceIsShown(): FlatCalcPage =
+        allureStep("Проверить, что рассчитана стоимость полиса и доступно оформление") {
+            try {
+                policyPriceBlock
+                    .scrollIntoView("{block: 'center'}")
+                    .shouldHave(
+                        matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год")
+                            .because("После выбора адреса должна появиться стоимость полиса в ₽ / год")
+                    )
+
+                checkoutButton
+                    .shouldBe(
+                        enabled
+                            .because("После расчёта кнопка «Перейти к оформлению» должна стать активной")
+                    )
+
+                Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
+            } catch (e: Throwable) {
+                fail(e, "Flat policy price is not shown: ${e.message}")
+            }
+            this
+        }
 
     /**
      * Вводит текст и выбирает первую подсказку DaData. Подсказки иногда не открываются после мгновенного
      * ввода — тогда перебиваем последний символ, чтобы вызвать повторный запрос.
      */
     private fun typeAndPickSuggestion(input: SelenideElement, text: String) {
-        input.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле адреса должно быть видно")).shouldBe(enabled.because("Поле адреса должно быть доступно для ввода")).click()
+        input
+            .scrollIntoView("{block: 'center'}")
+            .shouldBe(visible.because("Поле адреса должно быть видно"))
+            .shouldBe(enabled.because("Поле адреса должно быть доступно для ввода"))
+            .click()
+
         input.clear()
+
         input.setValue(text)
+
         try {
-            visibleSuggestions.first().shouldBe(visible, Duration.ofSeconds(3))
+            visibleSuggestions
+                .first()
+                .shouldBe(visible, Duration.ofSeconds(3))
         } catch (_: Throwable) {
             // Подсказки иногда не открываются после мгновенного ввода — перебиваем последний символ.
             input.sendKeys(Keys.BACK_SPACE, text.last().toString())
         }
-        visibleSuggestions.first().shouldBe(visible.because("Подсказка адреса для «$text» должна появиться")).click()
+
+        visibleSuggestions
+            .first()
+            .shouldBe(visible.because("Подсказка адреса для «$text» должна появиться"))
+            .click()
     }
 }

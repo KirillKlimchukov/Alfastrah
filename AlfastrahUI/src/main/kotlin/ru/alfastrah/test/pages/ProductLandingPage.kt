@@ -12,7 +12,9 @@ import ru.alfastrah.test.logger.Logger
 /**
  * Универсальный лендинг продукта (см. [ProductLanding]): CTA «Рассчитать …» ведёт в калькулятор.
  */
-class ProductLandingPage(private val landing: ProductLanding) : BasePage<ProductLandingPage>("Лендинг «${landing.title}»") {
+class ProductLandingPage(
+    private val landing: ProductLanding
+) : BasePage<ProductLandingPage>("Лендинг «${landing.title}»") {
 
     // ===== Локаторы =====
     private val heading = `$x`("//h1[normalize-space()='${landing.heading}']")
@@ -23,6 +25,7 @@ class ProductLandingPage(private val landing: ProductLanding) : BasePage<Product
     fun openPage(): ProductLandingPage = allureStep("Открыть лендинг «${landing.title}» по прямой ссылке") {
         try {
             open(landing.path)
+
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
             fail(e, "Couldn't open landing ${landing.title}: ${e.message}")
@@ -33,6 +36,7 @@ class ProductLandingPage(private val landing: ProductLanding) : BasePage<Product
     fun checkThePageIsLoaded(): ProductLandingPage = allureStep("Проверить, что лендинг «${landing.title}» загружен") {
         try {
             check(url()?.contains(landing.path) == true) { "Открылся не лендинг «${landing.title}»: ${url()}" }
+
             heading.shouldBe(visible.because("Заголовок «${landing.heading}» должен быть виден"))
         } catch (e: Throwable) {
             fail(e, "Landing ${landing.title} is not fully loaded: ${e.message}")
@@ -42,8 +46,10 @@ class ProductLandingPage(private val landing: ProductLanding) : BasePage<Product
 
     fun clickCalculate(): ProductCalcPage = allureStep("Нажать «${landing.ctaText}» на лендинге «${landing.title}»") {
         try {
-            calcCta.scrollIntoView("{block: 'center'}")
-                .shouldBe(visible.because("CTA «${landing.ctaText}» должна быть видна")).click()
+            calcCta
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(visible.because("CTA «${landing.ctaText}» должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click CTA on landing ${landing.title}: ${e.message}")
         }

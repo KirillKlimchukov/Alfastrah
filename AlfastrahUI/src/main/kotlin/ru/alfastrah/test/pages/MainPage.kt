@@ -45,8 +45,10 @@ class MainPage(
     private val footerCheckOsagoLink = `$x`("//footer//a[normalize-space()='Проверить ОСАГО']")
 
     private fun expandFooterNavigation() {
-        footerAllProductsToggle.scrollIntoView("{block: 'center'}")
-            .shouldBe(visible.because("Кнопка «Все страховые продукты» в футере должна быть видна")).click()
+        footerAllProductsToggle
+            .scrollIntoView("{block: 'center'}")
+            .shouldBe(visible.because("Кнопка «Все страховые продукты» в футере должна быть видна"))
+            .click()
     }
 
     /**
@@ -57,21 +59,32 @@ class MainPage(
     private fun hoverAutoMenuUntilOpened() = hoverMenuUntilOpened(autoMenuItem, autoMenuOsagoCalcLink)
 
     private fun hoverMenuUntilOpened(item: SelenideElement, expectedLink: SelenideElement) {
-        // «Прилипшая» шапка при прокрутке меню не раскрывает (readyState не ждём: на живом сайте он не становится complete).
+        // «Прилипшая» шапка при прокрутке меню не раскрывает
+        // (readyState не ждём: на живом сайте он не становится complete).
         Selenide.executeJavaScript<Any>("window.scrollTo(0, 0)")
+
         item.shouldBe(visible.because("Пункт меню верхнего уровня должен быть виден"))
+
         repeat(MENU_HOVER_ATTEMPTS) { attempt ->
-            // Шапка иногда «застревает» в полупереходном состоянии (прилипание при скролле): тогда помогает только перезагрузка.
+            // Шапка иногда «застревает» в полупереходном состоянии (прилипание при скролле):
+            // тогда помогает только перезагрузка.
             if (attempt == MENU_HOVER_ATTEMPTS / 2) {
                 Logger.info("Меню не раскрывается — перезагружаем страницу")
+
                 Selenide.refresh()
+
                 Selenide.executeJavaScript<Any>("window.scrollTo(0, 0)")
+
                 item.shouldBe(visible.because("Пункт меню верхнего уровня должен быть виден после перезагрузки"))
             }
+
             // Уводим курсор с меню перед каждой попыткой: повторный hover по уже «наведённому» пункту событий не даёт.
             headerLink.hover()
+
             item.hover()
+
             if (expectedLink.has(visible, Duration.ofSeconds(4))) return
+
             Logger.info("Выпадающее меню не раскрылось, попытка ${attempt + 1}/$MENU_HOVER_ATTEMPTS")
         }
     }
@@ -106,8 +119,11 @@ class MainPage(
         allureStep("Нажать карточку «${calc.title}» в блоке «Мои полисы»") {
             try {
                 check(calc in calcsWithMainCard) { "На главной нет карточки калькулятора «${calc.title}»" }
-                productCard(calc).scrollIntoView("{block: 'center'}")
-                    .shouldBe(visible.because("Карточка «${calc.title}» должна быть видна")).click()
+
+                productCard(calc)
+                    .scrollIntoView("{block: 'center'}")
+                    .shouldBe(visible.because("Карточка «${calc.title}» должна быть видна"))
+                    .click()
             } catch (e: Throwable) {
                 fail(e, "Failed to open ${calc.title} from main page card: ${e.message}")
             }
@@ -121,8 +137,12 @@ class MainPage(
                 check(!testData.device.isMobileLayout) { "Меню для мобильной раскладки ещё не реализовано" }
                 val menuId = checkNotNull(calcsInMenu[calc]) { "В меню нет ссылки на калькулятор «${calc.title}»" }
                 val link = menuCalcLink(menuId, calc)
+
                 hoverMenuUntilOpened(menuItem(menuId), link)
-                link.shouldBe(visible.because("В меню должна быть ссылка на калькулятор «${calc.title}»")).click()
+
+                link
+                    .shouldBe(visible.because("В меню должна быть ссылка на калькулятор «${calc.title}»"))
+                    .click()
             } catch (e: Throwable) {
                 fail(e, "Failed to open ${calc.title} from menu: ${e.message}")
             }
@@ -134,9 +154,12 @@ class MainPage(
             try {
                 check(calc in calcsInFooter) { "В футере нет ссылки на калькулятор «${calc.title}»" }
                 expandFooterNavigation()
+
                 // После раскрытия футер сдвигает раскладку — выравниваем ссылку по центру перед кликом.
-                footerCalcLink(calc).shouldBe(visible.because("Ссылка на «${calc.title}» в футере должна быть видна"))
-                    .scrollIntoView("{block: 'center'}").click()
+                footerCalcLink(calc)
+                    .shouldBe(visible.because("Ссылка на «${calc.title}» в футере должна быть видна"))
+                    .scrollIntoView("{block: 'center'}")
+                    .click()
             } catch (e: Throwable) {
                 fail(e, "Failed to open ${calc.title} from footer: ${e.message}")
             }
@@ -145,7 +168,10 @@ class MainPage(
 
     fun openOsagoCalcFromCard(): OsagoCalcPage = allureStep("Нажать карточку «ОСАГО» в блоке «Мои полисы»") {
         try {
-            osagoCard.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Карточка ОСАГО должна быть видна")).click()
+            osagoCard
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(visible.because("Карточка ОСАГО должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to open OSAGO from main page card: ${e.message}")
         }
@@ -160,7 +186,10 @@ class MainPage(
         try {
             check(!testData.device.isMobileLayout) { "Меню для мобильной раскладки ещё не реализовано" }
             hoverAutoMenuUntilOpened()
-            autoMenuOsagoCalcLink.shouldBe(visible.because("В меню «Автомобили» должен быть пункт «Калькулятор ОСАГО»")).click()
+
+            autoMenuOsagoCalcLink
+                .shouldBe(visible.because("В меню «Автомобили» должен быть пункт «Калькулятор ОСАГО»"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to open OSAGO calc from menu: ${e.message}")
         }
@@ -170,7 +199,10 @@ class MainPage(
     fun openOsagoCalcFromFooter(): OsagoCalcPage = allureStep("Футер → «Калькулятор ОСАГО»") {
         try {
             expandFooterNavigation()
-            footerCalcOsagoLink.shouldBe(visible.because("Ссылка «Калькулятор ОСАГО» в футере должна быть видна")).click()
+
+            footerCalcOsagoLink
+                .shouldBe(visible.because("Ссылка «Калькулятор ОСАГО» в футере должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to open OSAGO calc from footer: ${e.message}")
         }
@@ -180,7 +212,10 @@ class MainPage(
     fun openOsagoCheckFromFooter(): OsagoCheckPage = allureStep("Футер → «Проверить ОСАГО»") {
         try {
             expandFooterNavigation()
-            footerCheckOsagoLink.shouldBe(visible.because("Ссылка «Проверить ОСАГО» в футере должна быть видна")).click()
+
+            footerCheckOsagoLink
+                .shouldBe(visible.because("Ссылка «Проверить ОСАГО» в футере должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to open OSAGO check from footer: ${e.message}")
         }
@@ -190,6 +225,7 @@ class MainPage(
     fun openPage(): MainPage = allureStep("Открыть главную страницу (${testData.device})") {
         try {
             open("/")
+
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
             fail(e, "Couldn't open main page: ${e.message}")

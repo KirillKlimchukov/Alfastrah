@@ -35,38 +35,61 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
     private fun sumChip(sum: String) = `$x`("//label[normalize-space()='$sum']")
 
     // Кнопка «Рассчитать» (после расчёта превращается в «Оформить полис») — берём видимую.
-    private val calculateButton get() = `$$x`("//button[normalize-space()='Рассчитать']").filterBy(visible).first()
-    private val checkoutButton get() = `$$x`("//*[self::button or self::a or @role='button'][normalize-space()='Оформить полис']").filterBy(visible).first()
+    private val calculateButton
+        get() = `$$x`("//button[normalize-space()='Рассчитать']")
+            .filterBy(visible)
+            .first()
+
+    private val checkoutButton
+        get() = `$$x`("//*[self::button or self::a or @role='button'][normalize-space()='Оформить полис']")
+            .filterBy(visible)
+            .first()
 
     // Блок цены: подпись «Стоимость полиса» и «N ₽ / год».
     private val policyPriceBlock
-        get() = `$$x`("//*[normalize-space()='Стоимость полиса']/ancestor::*[contains(., '₽')][1]").filterBy(visible).first()
+        get() = `$$x`("//*[normalize-space()='Стоимость полиса']/ancestor::*[contains(., '₽')][1]")
+            .filterBy(visible)
+            .first()
 
-    fun openPage(): AccidentCalcPage = allureStep("Открыть калькулятор страхования от несчастного случая по прямой ссылке") {
-        try {
-            open(PATH)
-            Logger.info("Открыта страница: ${url()}")
-        } catch (e: Throwable) {
-            fail(e, "Couldn't open accident calculator: ${e.message}")
-        }
-        this
-    }
+    fun openPage(): AccidentCalcPage =
+        allureStep("Открыть калькулятор страхования от несчастного случая по прямой ссылке") {
+            try {
+                open(PATH)
 
-    fun checkThePageIsLoaded(): AccidentCalcPage = allureStep("Проверить, что калькулятор страхования от несчастного случая загружен") {
-        try {
-            check(url()?.contains(PATH) == true) { "Открылся не калькулятор несчастного случая: ${url()}" }
-            heading.shouldBe(visible.because("Заголовок калькулятора страхования от несчастного случая должен быть виден"))
-            sumInput.shouldBe(visible.because("Поле «Страховая сумма» должно быть видно"))
-            calculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
-        } catch (e: Throwable) {
-            fail(e, "Accident calculator is not fully loaded: ${e.message}")
+                Logger.info("Открыта страница: ${url()}")
+            } catch (e: Throwable) {
+                fail(e, "Couldn't open accident calculator: ${e.message}")
+            }
+            this
         }
-        this
-    }
+
+    fun checkThePageIsLoaded(): AccidentCalcPage =
+        allureStep("Проверить, что калькулятор страхования от несчастного случая загружен") {
+            try {
+                check(url()?.contains(PATH) == true) { "Открылся не калькулятор несчастного случая: ${url()}" }
+
+                heading
+                    .shouldBe(
+                        visible
+                            .because("Заголовок калькулятора страхования от несчастного случая должен быть виден")
+                    )
+
+                sumInput.shouldBe(visible.because("Поле «Страховая сумма» должно быть видно"))
+
+                calculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
+            } catch (e: Throwable) {
+                fail(e, "Accident calculator is not fully loaded: ${e.message}")
+            }
+            this
+        }
 
     fun selectSum(sum: String): AccidentCalcPage = allureStep("Выбрать страховую сумму $sum ₽") {
         try {
-            sumChip(sum).scrollIntoView("{block: 'center'}").shouldBe(visible.because("Быстрый выбор суммы $sum ₽ должен быть доступен")).click()
+            sumChip(sum)
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(visible.because("Быстрый выбор суммы $sum ₽ должен быть доступен"))
+                .click()
+
             sumInput.shouldHave(attributeMatching("value", ".*\\d.*").because("Сумма $sum должна попасть в поле"))
         } catch (e: Throwable) {
             fail(e, "Failed to select insured sum: ${e.message}")
@@ -76,7 +99,13 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
     fun clickCalculate(): AccidentCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled.because("Кнопка «Рассчитать» должна стать доступной после выбора суммы")).click()
+            calculateButton
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(
+                    enabled
+                        .because("Кнопка «Рассчитать» должна стать доступной после выбора суммы")
+                )
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }
@@ -85,9 +114,19 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
     fun checkPolicyPriceIsShown(): AccidentCalcPage = allureStep("Проверить, что рассчитана стоимость полиса") {
         try {
-            policyPriceBlock.scrollIntoView("{block: 'center'}")
-                .shouldHave(matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год").because("После расчёта должна появиться стоимость полиса в ₽ / год"))
-            checkoutButton.shouldBe(visible.because("После расчёта вместо «Рассчитать» должна появиться кнопка «Оформить полис»"))
+            policyPriceBlock
+                .scrollIntoView("{block: 'center'}")
+                .shouldHave(
+                    matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год")
+                        .because("После расчёта должна появиться стоимость полиса в ₽ / год")
+                )
+
+            checkoutButton
+                .shouldBe(
+                    visible
+                        .because("После расчёта вместо «Рассчитать» должна появиться кнопка «Оформить полис»")
+                )
+
             Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
         } catch (e: Throwable) {
             fail(e, "Accident policy price is not shown: ${e.message}")

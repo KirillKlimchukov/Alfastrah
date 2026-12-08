@@ -24,10 +24,16 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
     }
 
     private val heading = `$x`("//h1[contains(normalize-space(), 'Калькулятор страховки для выезда')]")
+
     private val tripParamsHeading = `$x`("//*[normalize-space()='Выберите параметры поездки']")
+
     private val travelDatesInput = `$`("input#vzrTravelDatesInput")
+
     // На странице несколько кнопок с одним id (под разные раскладки) — берём видимую.
-    private val calculateButton get() = `$$`("button#vzrCalculateBtn").filterBy(visible).first()
+    private val calculateButton
+        get() = `$$`("button#vzrCalculateBtn")
+            .filterBy(visible)
+            .first()
 
     // Быстрый выбор страны — кнопки-«чипы» под полем страны.
     private fun countryChip(name: String) = `$x`("//button[normalize-space()='$name']")
@@ -35,16 +41,20 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
     // Поля дат рождения участников; первое — для первого участника.
     // Пока поле не активировано, видна только обёртка с плейсхолдером; настоящий input скрыт.
     private val firstBirthdatePlaceholder = `$x`("//*[normalize-space()='Первый участник*'][not(*)]")
+
     private val participantsHeading = `$x`("//*[normalize-space()='Даты рождения участников поездки']")
+
     private val firstBirthdateInput = `$`("input[name='vzrBirthdatesCompanion']")
 
     // Результат расчёта: список программ (карточки с data-type='program'), у каждой своя цена в рублях.
     private val programsHeading = `$x`("//*[normalize-space()='Выберите программу']")
+
     private val programCardsWithPrice = `$$x`("//li[@data-type='program'][contains(., '₽')]")
 
     fun openPage(): VzrCalcPage = allureStep("Открыть калькулятор ВЗР по прямой ссылке") {
         try {
             open(PATH)
+
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
             fail(e, "Couldn't open VZR calculator: ${e.message}")
@@ -55,9 +65,13 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
     fun checkThePageIsLoaded(): VzrCalcPage = allureStep("Проверить, что калькулятор ВЗР загружен") {
         try {
             check(url()?.contains(PATH) == true) { "Открылся не калькулятор ВЗР: ${url()}" }
+
             heading.shouldBe(visible.because("Заголовок калькулятора ВЗР должен быть виден"))
+
             tripParamsHeading.shouldBe(visible.because("Блок «Выберите параметры поездки» должен быть виден"))
+
             travelDatesInput.shouldBe(visible.because("Поле дат поездки должно быть видно"))
+
             calculateButton.shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна"))
         } catch (e: Throwable) {
             fail(e, "VZR calculator is not fully loaded: ${e.message}")
@@ -67,47 +81,67 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
     fun chooseCountry(name: String): VzrCalcPage = allureStep("Выбрать страну поездки «$name»") {
         try {
-            countryChip(name).scrollIntoView("{block: 'center'}")
-                .shouldBe(visible.because("Быстрый выбор страны «$name» должен быть доступен")).click()
+            countryChip(name)
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(visible.because("Быстрый выбор страны «$name» должен быть доступен"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to choose country $name: ${e.message}")
         }
         this
     }
 
-    fun fillFirstParticipantBirthdate(date: String): VzrCalcPage = allureStep("Указать дату рождения первого участника") {
-        try {
-            firstBirthdatePlaceholder.scrollIntoView("{block: 'center'}")
-                .shouldBe(visible.because("Поле «Первый участник» должно быть видно")).click()
-            firstBirthdateInput.shouldBe(visible.because("Поле даты рождения участника должно стать активным")).setValue(date)
-            // На touch-раскладках открывается календарь-попап, перекрывающий кнопку, — закрываем кликом вне его.
-            participantsHeading.click()
-        } catch (e: Throwable) {
-            fail(e, "Failed to fill participant birthdate: ${e.message}")
+    fun fillFirstParticipantBirthdate(date: String): VzrCalcPage =
+        allureStep("Указать дату рождения первого участника") {
+            try {
+                firstBirthdatePlaceholder
+                    .scrollIntoView("{block: 'center'}")
+                    .shouldBe(visible.because("Поле «Первый участник» должно быть видно"))
+                    .click()
+
+                firstBirthdateInput
+                    .shouldBe(visible.because("Поле даты рождения участника должно стать активным"))
+                    .setValue(date)
+
+                // На touch-раскладках открывается календарь-попап, перекрывающий кнопку, — закрываем кликом вне его.
+                participantsHeading.click()
+            } catch (e: Throwable) {
+                fail(e, "Failed to fill participant birthdate: ${e.message}")
+            }
+            this
         }
-        this
-    }
 
     fun clickCalculate(): VzrCalcPage = allureStep("Нажать «Рассчитать стоимость»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна")).click()
+            calculateButton
+                .scrollIntoView("{block: 'center'}")
+                .shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна"))
+                .click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }
         this
     }
 
-    fun checkProgramsWithPricesAreShown(): VzrCalcPage = allureStep("Проверить, что расчёт выдал программы со стоимостью") {
-        try {
-            programsHeading.shouldBe(visible.because("После расчёта сайт должен показать блок «Выберите программу»"))
-            programCardsWithPrice.shouldHave(
-                CollectionCondition.sizeGreaterThanOrEqual(1)
-                    .because("Минимум одна программа страхования должна показать стоимость в рублях")
-            )
-            Logger.info("Программ со стоимостью: ${programCardsWithPrice.size()}")
-        } catch (e: Throwable) {
-            fail(e, "VZR calculation result is not shown: ${e.message}")
+    fun checkProgramsWithPricesAreShown(): VzrCalcPage =
+        allureStep("Проверить, что расчёт выдал программы со стоимостью") {
+            try {
+                programsHeading
+                    .shouldBe(
+                        visible
+                            .because("После расчёта сайт должен показать блок «Выберите программу»")
+                    )
+
+                programCardsWithPrice.shouldHave(
+                    CollectionCondition
+                        .sizeGreaterThanOrEqual(1)
+                        .because("Минимум одна программа страхования должна показать стоимость в рублях")
+                )
+
+                Logger.info("Программ со стоимостью: ${programCardsWithPrice.size()}")
+            } catch (e: Throwable) {
+                fail(e, "VZR calculation result is not shown: ${e.message}")
+            }
+            this
         }
-        this
-    }
 }
