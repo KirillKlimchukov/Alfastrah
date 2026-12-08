@@ -167,8 +167,8 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
             }
             noRegistrationLabel.shouldBe(visible.because("Опция «Не поставлен на учет» должна быть видна"))
             anotherFormatLabel.shouldBe(visible.because("Опция «Номер другого формата» должна быть видна"))
-            noRegistrationCheckbox.shouldBe(exist)
-            anotherFormatCheckbox.shouldBe(exist)
+            noRegistrationCheckbox.shouldBe(exist.because("Чекбокс «Не поставлен на учет» должен быть на странице"))
+            anotherFormatCheckbox.shouldBe(exist.because("Чекбокс «Номер другого формата» должен быть на странице"))
         } catch (e: Throwable) {
             fail(e, "Vehicle form is not fully shown: ${e.message}")
         }
@@ -177,14 +177,14 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
     fun enterPlate(vehicle: TestVehicle): OsagoCalcPage = allureStep("Ввести госномер ${vehicle.fullPlate}") {
         try {
-            plateNumberInput.shouldBe(visible).replaceValue(vehicle.plateNumber)
+            plateNumberInput.shouldBe(visible.because("Поле госномера должно быть видно")).replaceValue(vehicle.plateNumber)
             // Маска поля может переставить символы при посимвольном вводе — тогда задаём значение через JS.
             if (plateNumberInput.value?.replace(" ", "") != vehicle.plateNumber) {
                 Logger.info("Маска исказила номер («${plateNumberInput.value}»), задаём значение через JS")
                 val p = vehicle.plateNumber
                 setValueViaJs(plateNumberInput, "${p.take(1)} ${p.substring(1, 4)} ${p.drop(4)}")
             }
-            plateRegionInput.shouldBe(visible).replaceValue(vehicle.plateRegion)
+            plateRegionInput.shouldBe(visible.because("Поле региона госномера должно быть видно")).replaceValue(vehicle.plateRegion)
             plateRegionInput.pressTab() // валидация поля срабатывает при потере фокуса — только после неё появляется «Найти»
             check(plateNumberInput.value?.replace(" ", "") == vehicle.plateNumber) {
                 "Номер в поле «${plateNumberInput.value}», ожидался ${vehicle.plateNumber}"
@@ -240,10 +240,10 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                 false
             }
             if (asked) {
-                visibleField("lastName").shouldBe(visible).replaceValue(vehicle.ownerLastName)
+                visibleField("lastName").shouldBe(visible.because("Поле фамилии страхователя должно быть видно")).replaceValue(vehicle.ownerLastName)
                 visibleField("firstName").replaceValue(vehicle.ownerFirstName)
                 visibleField("middleName").replaceValue(vehicle.ownerMiddleName)
-                ownerContinueButton.shouldBe(visible).click()
+                ownerContinueButton.shouldBe(visible.because("Кнопка «Продолжить» в окне ФИО должна быть видна")).click()
                 ownerModalTitle.shouldNotBe(visible.because("Модалка ФИО должна закрыться после «Продолжить»"), MAX_WAIT)
             } else {
                 Logger.info("Сайт не запросил ФИО страхователя — пропускаем шаг")
@@ -261,7 +261,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                     .shouldHave(exactValue(vehicle.brand).because("Марка должна быть ${vehicle.brand}"))
                 modelInput.shouldHave(exactValue(vehicle.model.uppercase()).because("Модель должна быть ${vehicle.model}"))
                 yearInput.shouldHave(exactValue(vehicle.manufactureYear.toString()).because("Год выпуска должен быть ${vehicle.manufactureYear}"))
-                categorySelect.selectedOption.shouldHave(text("${vehicle.category} - легковые"))
+                categorySelect.selectedOption.shouldHave(text("${vehicle.category} - легковые").because("Категория ТС должна быть ${vehicle.category} - легковые"))
                 powerSelect.selectedOption.shouldHave(
                     text("${vehicle.enginePowerHpRounded} л.с.").because("Мощность должна быть ${vehicle.enginePowerHpRounded} л.с.")
                 )

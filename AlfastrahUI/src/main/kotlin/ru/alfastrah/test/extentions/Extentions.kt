@@ -4,6 +4,7 @@ package ru.alfastrah.test.extentions
 
 import com.codeborne.selenide.Selenide
 import com.codeborne.selenide.SelenideElement
+import com.codeborne.selenide.ex.UIAssertionError
 import org.openqa.selenium.Keys
 import com.codeborne.selenide.WebDriverRunner
 import io.qameta.allure.Allure
@@ -91,9 +92,29 @@ fun <T> allureStep(stepName: String, block: () -> T): T {
     return Allure.step(stepName, block) as T
 }
 
+/**
+ * Если причина падения — Selenide не дождался условия за `Configuration.timeout`, превращает
+ * техническое «Element not found {By.xpath: ...}» в понятное бизнесу сообщение: что именно сайт
+ * не показал и за какое время. Причина берётся из `.because("...")` в проверке; без неё — из текста Selenide.
+ * Возвращает `null`, если исключение не про таймаут ожидания.
+ */
+fun describeWaitTimeout(exception: Throwable): String? {
+    val ui = generateSequence(exception) { it.cause }.firstOrNull { it is UIAssertionError } ?: return null
+    val text = ui.message ?: return null
+    val timeout = Regex("""Timeout:\s*(\S+)""").find(text)?.groupValues?.get(1)
+        ?.replace(Regex("""(\d)\s*s$"""), "$1 с") ?: return null
+    val firstLine = text.lineSequence().first().trim()
+    val reason = Regex("""\(because (.+)\)""").find(text)?.groupValues?.get(1)
+        ?: Regex("""Expected:\s*(.+)""").find(text)?.groupValues?.get(1)?.trim()
+        ?: firstLine
+    return "Сайт не уложился в $timeout: $reason (технически: $firstLine)"
+}
+
 @Synchronized
 fun fail(exception: Throwable, message: String): Nothing {
     attachScreenshot("failed_screenshot_${ThreadLocalRandom.current().nextInt()}")
+    val waitMessage = describeWaitTimeout(exception)
+    if (waitMessage != null) throw AssertionError(waitMessage, exception)
     throw AssertionError("$message. Exception: ${exception.message}", exception)
 }
 

@@ -66,7 +66,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
     fun selectSum(sum: String): AccidentCalcPage = allureStep("Выбрать страховую сумму $sum ₽") {
         try {
-            sumChip(sum).scrollIntoView("{block: 'center'}").shouldBe(visible).click()
+            sumChip(sum).scrollIntoView("{block: 'center'}").shouldBe(visible.because("Быстрый выбор суммы $sum ₽ должен быть доступен")).click()
             sumInput.shouldHave(attributeMatching("value", ".*\\d.*").because("Сумма $sum должна попасть в поле"))
         } catch (e: Throwable) {
             fail(e, "Failed to select insured sum: ${e.message}")
@@ -76,7 +76,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
     fun clickCalculate(): AccidentCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled).click()
+            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled.because("Кнопка «Рассчитать» должна стать доступной после выбора суммы")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }

@@ -75,8 +75,8 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
     fun fillLoan(debt: String, creditDocDate: String): MortgageCalcPage = allureStep("Указать кредит: остаток долга $debt ₽, дата кредитного договора $creditDocDate") {
         try {
-            debtInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(debt)
-            creditDocDateInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(creditDocDate)
+            debtInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле «Остаток долга» должно быть видно")).setValue(debt)
+            creditDocDateInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле даты кредитного договора должно быть видно")).setValue(creditDocDate)
         } catch (e: Throwable) {
             fail(e, "Failed to fill loan data: ${e.message}")
         }
@@ -85,8 +85,8 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
     fun fillProperty(city: String, buildYear: Int): MortgageCalcPage = allureStep("Указать объект: город «$city», год постройки $buildYear") {
         try {
-            cityQuickLink(city).scrollIntoView("{block: 'center'}").shouldBe(visible).click()
-            buildYearInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(buildYear.toString())
+            cityQuickLink(city).scrollIntoView("{block: 'center'}").shouldBe(visible.because("Быстрый выбор города «$city» должен быть доступен")).click()
+            buildYearInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле года постройки должно быть видно")).setValue(buildYear.toString())
         } catch (e: Throwable) {
             fail(e, "Failed to fill property data: ${e.message}")
         }
@@ -95,10 +95,10 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
     fun fillBorrower(birthDate: String, sport: String): MortgageCalcPage = allureStep("Указать заёмщика: дата рождения $birthDate, спорт «$sport», без хронических заболеваний") {
         try {
-            birthDateInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(birthDate)
+            birthDateInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле даты рождения заёмщика должно быть видно")).setValue(birthDate)
             // Календарь после ввода даты перекрывает поле «Спорт» — уходим фокусом, чтобы он закрылся.
             birthDateInput.pressTab()
-            sportSelect.shouldBe(visible)
+            sportSelect.shouldBe(visible.because("Поле «Спорт» должно быть видно"))
             sportSelect.scrollIntoView("{block: 'center'}").click()
             sportOption(sport).shouldBe(visible.because("Вариант спорта «$sport» должен быть в списке")).click()
             radioLabel("Нет заболевания").scrollIntoView("{block: 'center'}").click()
@@ -110,7 +110,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
     fun clickCalculate(): MortgageCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled).click()
+            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled.because("Кнопка «Рассчитать» должна стать доступной после заполнения формы")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }

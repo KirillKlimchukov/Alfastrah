@@ -50,7 +50,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
     fun clickBuy(): OsagoCalcPage = allureStep("Нажать «Купить»") {
         try {
-            buyButton.shouldBe(visible).click()
+            buyButton.shouldBe(visible.because("Кнопка «Купить» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «Купить»: ${e.message}")
         }
@@ -59,7 +59,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
     fun clickProlong(): OsagoProlongationPage = allureStep("Нажать «Продлить»") {
         try {
-            prolongButton.shouldBe(visible).click()
+            prolongButton.shouldBe(visible.because("Кнопка «Продлить» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «Продлить»: ${e.message}")
         }

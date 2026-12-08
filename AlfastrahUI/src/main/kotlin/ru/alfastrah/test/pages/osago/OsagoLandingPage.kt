@@ -55,7 +55,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
         try {
             fastFormPlateInput.shouldBe(visible.because("Поле номера авто в быстрой форме должно быть видно"))
             fastFormCalculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
-                .shouldBe(enabled)
+                .shouldBe(enabled.because("Кнопка «Рассчитать» в быстрой форме должна быть доступна"))
         } catch (e: Throwable) {
             fail(e, "Fast calc form is not shown: ${e.message}")
         }
@@ -64,7 +64,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
 
     fun clickBuyOnline(): OsagoCalcPage = allureStep("Нажать «купить онлайн»") {
         try {
-            buyOnlineLink.shouldBe(visible).click()
+            buyOnlineLink.shouldBe(visible.because("Ссылка «купить онлайн» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «купить онлайн»: ${e.message}")
         }
@@ -74,7 +74,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
     fun clickCalculateInsurance(): OsagoCalcPage = allureStep("Нажать «рассчитать страховку»") {
         try {
             // Ссылка в тексте «Как рассчитать стоимость» открывается в НОВОЙ вкладке (target=_blank).
-            calculateLink.scrollIntoView("{block: 'center'}").shouldBe(visible).click()
+            calculateLink.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Ссылка «рассчитать страховку» должна быть видна")).click()
             switchTo().window(1)
         } catch (e: Throwable) {
             fail(e, "Failed to click «рассчитать страховку»: ${e.message}")
@@ -84,7 +84,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
 
     fun clickProlong(): OsagoProlongationPage = allureStep("Нажать «продлить полис»") {
         try {
-            prolongLink.shouldBe(visible).click()
+            prolongLink.shouldBe(visible.because("Ссылка «продлить полис» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click «продлить полис»: ${e.message}")
         }

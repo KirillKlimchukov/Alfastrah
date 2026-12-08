@@ -59,7 +59,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun selectLimitedDrivers(): OsagoDriversPage = allureStep("Выбрать «1 и более» водителей") {
         try {
-            limitedModeButton.shouldBe(visible).click()
+            limitedModeButton.shouldBe(visible.because("Переключатель «1 и более» должен быть виден")).click()
             driverTitle(1).shouldBe(visible.because("При «1 и более» должен быть блок «Водитель 1»"))
         } catch (e: Throwable) {
             fail(e, "Failed to select limited drivers mode: ${e.message}")
@@ -69,7 +69,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun selectUnlimitedDrivers(): OsagoDriversPage = allureStep("Выбрать «Неограниченно» водителей") {
         try {
-            unlimitedModeButton.shouldBe(visible).click()
+            unlimitedModeButton.shouldBe(visible.because("Переключатель «Неограниченно» должен быть виден")).click()
             driverFieldsOnPage().filterBy(visible).shouldHave(
                 com.codeborne.selenide.CollectionCondition.size(0)
                     .because("При «Неограниченно» блоки водителей должны скрываться")
@@ -86,13 +86,13 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun fillDriver(n: Int, driver: TestDriver): OsagoDriversPage = allureStep("Ввести данные водителя $n: ${driver.fullName}") {
         try {
-            driverField(n, "Surname").shouldBe(visible).replaceValue(driver.lastName)
-            driverField(n, "Name").shouldBe(visible).replaceValue(driver.firstName)
-            driverField(n, "Patronymic").shouldBe(visible).replaceValue(driver.middleName)
-            driverField(n, "BirthDate").shouldBe(visible).replaceValue(driver.birthDate)
-            driverField(n, "Serial").shouldBe(visible).replaceValue(driver.licenseSeriesDigits)
-            driverField(n, "Number").shouldBe(visible).replaceValue(driver.licenseNumber)
-            driverField(n, "DateIssue").shouldBe(visible).replaceValue(driver.experienceStartDate)
+            driverField(n, "Surname").shouldBe(visible.because("Поле фамилии водителя $n должно быть видно")).replaceValue(driver.lastName)
+            driverField(n, "Name").shouldBe(visible.because("Поле имени водителя $n должно быть видно")).replaceValue(driver.firstName)
+            driverField(n, "Patronymic").shouldBe(visible.because("Поле отчества водителя $n должно быть видно")).replaceValue(driver.middleName)
+            driverField(n, "BirthDate").shouldBe(visible.because("Поле даты рождения водителя $n должно быть видно")).replaceValue(driver.birthDate)
+            driverField(n, "Serial").shouldBe(visible.because("Поле серии ВУ водителя $n должно быть видно")).replaceValue(driver.licenseSeriesDigits)
+            driverField(n, "Number").shouldBe(visible.because("Поле номера ВУ водителя $n должно быть видно")).replaceValue(driver.licenseNumber)
+            driverField(n, "DateIssue").shouldBe(visible.because("Поле даты выдачи ВУ водителя $n должно быть видно")).replaceValue(driver.experienceStartDate)
             driverField(n, "DateIssue").pressTab() // валидация и пересчёт КБМ срабатывают при потере фокуса
         } catch (e: Throwable) {
             fail(e, "Failed to fill driver $n: ${e.message}")
@@ -117,7 +117,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
     fun checkKbmIsCalculated(n: Int): OsagoDriversPage = allureStep("Проверить, что для водителя $n рассчитан КБМ") {
         try {
             val badge = kbmBadge(n).shouldBe(visible.because("Бейдж КБМ водителя $n должен быть виден"), MAX_WAIT)
-                .shouldHave(text("КБМ:"))
+                .shouldHave(text("КБМ:").because("В бейдже водителя $n должен быть рассчитан КБМ"))
             Logger.info("Водитель $n: ${badge.text()}")
         } catch (e: Throwable) {
             fail(e, "KBM is not shown for driver $n: ${e.message}")
@@ -127,7 +127,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun clickAddDriver(): OsagoDriversPage = allureStep("Нажать «Добавить водителя»") {
         try {
-            addDriverLink.shouldBe(visible).click()
+            addDriverLink.shouldBe(visible.because("Ссылка «Добавить водителя» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click add driver: ${e.message}")
         }

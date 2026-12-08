@@ -115,7 +115,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
      * ввода — тогда перебиваем последний символ, чтобы вызвать повторный запрос.
      */
     private fun typeAndPickSuggestion(input: SelenideElement, text: String) {
-        input.scrollIntoView("{block: 'center'}").shouldBe(visible).shouldBe(enabled).click()
+        input.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле адреса должно быть видно")).shouldBe(enabled.because("Поле адреса должно быть доступно для ввода")).click()
         input.clear()
         input.setValue(text)
         try {

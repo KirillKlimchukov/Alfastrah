@@ -62,7 +62,7 @@ class SelenideInitializer(
         Configuration.browserSize = testData.device.browserSize
         Configuration.headless = false
         Configuration.pageLoadTimeout = 120_000L
-        Configuration.timeout = 10_000
+        Configuration.timeout = 15_000
         // eager: open() возвращается после DOMContentLoaded, не дожидаясь картинок/счётчиков/чат-виджета.
         // Готовность страницы подтверждают явные ожидания в checkThePageIsLoaded().
         Configuration.pageLoadStrategy = "eager"

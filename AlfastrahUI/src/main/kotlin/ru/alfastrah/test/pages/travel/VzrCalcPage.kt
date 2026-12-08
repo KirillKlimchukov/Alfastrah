@@ -90,7 +90,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
     fun clickCalculate(): VzrCalcPage = allureStep("Нажать «Рассчитать стоимость»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(visible).click()
+            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }
@@ -99,7 +99,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
     fun checkProgramsWithPricesAreShown(): VzrCalcPage = allureStep("Проверить, что расчёт выдал программы со стоимостью") {
         try {
-            programsHeading.shouldBe(visible.because("После расчёта должен появиться блок «Выберите программу»"))
+            programsHeading.shouldBe(visible.because("После расчёта сайт должен показать блок «Выберите программу»"))
             programCardsWithPrice.shouldHave(
                 CollectionCondition.sizeGreaterThanOrEqual(1)
                     .because("Минимум одна программа страхования должна показать стоимость в рублях")

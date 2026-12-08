@@ -71,7 +71,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
     fun fillCity(city: String): MiteCalcPage = allureStep("Указать город «$city»") {
         try {
-            cityInput.scrollIntoView("{block: 'center'}").shouldBe(visible).shouldBe(enabled)
+            cityInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле города должно быть видно")).shouldBe(enabled.because("Поле города должно быть доступно для ввода"))
             // Поле js-city-autocomplete (isSelect=true): город нужно выбрать из списка подсказок. Если набрать имя
             // целиком, поле станет is-valid без выбора, но идентификатор города не проставится и расчёт не пойдёт —
             // поэтому вводим префикс и кликаем подсказку с точным названием.
@@ -86,7 +86,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
     fun fillAdults(count: Int): MiteCalcPage = allureStep("Указать число взрослых: $count") {
         try {
-            adultsInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(count.toString())
+            adultsInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле числа взрослых должно быть видно")).setValue(count.toString())
         } catch (e: Throwable) {
             fail(e, "Failed to fill adults count: ${e.message}")
         }
@@ -95,7 +95,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
     fun fillChildren(count: Int): MiteCalcPage = allureStep("Указать число детей: $count") {
         try {
-            childrenInput.scrollIntoView("{block: 'center'}").shouldBe(visible).setValue(count.toString())
+            childrenInput.scrollIntoView("{block: 'center'}").shouldBe(visible.because("Поле числа детей должно быть видно")).setValue(count.toString())
         } catch (e: Throwable) {
             fail(e, "Failed to fill children count: ${e.message}")
         }
@@ -104,7 +104,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
     fun clickCalculate(): MiteCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
-            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled).click()
+            calculateButton.scrollIntoView("{block: 'center'}").shouldBe(enabled.because("Кнопка «Рассчитать» должна стать доступной после заполнения формы")).click()
         } catch (e: Throwable) {
             fail(e, "Failed to click calculate: ${e.message}")
         }
