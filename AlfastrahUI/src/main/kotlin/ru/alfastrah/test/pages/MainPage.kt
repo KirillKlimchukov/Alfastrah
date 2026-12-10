@@ -1,6 +1,8 @@
 package ru.alfastrah.test.pages
 
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide
 import com.codeborne.selenide.SelenideElement
 import ru.alfastrah.test.enums.ProductCalc
@@ -46,7 +48,7 @@ class MainPage(
 
     private fun expandFooterNavigation() {
         footerAllProductsToggle
-            .scrollIntoView("{block: 'center'}")
+            .scrollIntoView(instant().block(center))
             .shouldBe(visible.because("Кнопка «Все страховые продукты» в футере должна быть видна"))
             .click()
     }
@@ -121,7 +123,7 @@ class MainPage(
                 check(calc in calcsWithMainCard) { "На главной нет карточки калькулятора «${calc.title}»" }
 
                 productCard(calc)
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Карточка «${calc.title}» должна быть видна"))
                     .click()
             } catch (e: Throwable) {
@@ -158,7 +160,7 @@ class MainPage(
                 // После раскрытия футер сдвигает раскладку — выравниваем ссылку по центру перед кликом.
                 footerCalcLink(calc)
                     .shouldBe(visible.because("Ссылка на «${calc.title}» в футере должна быть видна"))
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .click()
             } catch (e: Throwable) {
                 fail(e, "Failed to open ${calc.title} from footer: ${e.message}")
@@ -169,7 +171,7 @@ class MainPage(
     fun openOsagoCalcFromCard(): OsagoCalcPage = allureStep("Нажать карточку «ОСАГО» в блоке «Мои полисы»") {
         try {
             osagoCard
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Карточка ОСАГО должна быть видна"))
                 .click()
         } catch (e: Throwable) {

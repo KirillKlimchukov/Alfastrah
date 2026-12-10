@@ -1,6 +1,8 @@
 package ru.alfastrah.test.pages.housing
 
 import com.codeborne.selenide.Condition.*
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide
 import com.codeborne.selenide.Selenide.*
 import com.codeborne.selenide.SelenideElement
@@ -85,7 +87,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
         allureStep("Проверить, что без адреса переход к оформлению недоступен") {
             try {
                 checkoutButton
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldNotBe(
                         enabled
                             .because("Без адреса кнопка «Перейти к оформлению» должна быть неактивна")
@@ -107,7 +109,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
 
                 address.flat?.let {
                     flatInput
-                        .scrollIntoView("{block: 'center'}")
+                        .scrollIntoView(instant().block(center))
                         .setValue(it)
                 }
 
@@ -124,7 +126,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
         allureStep("Проверить, что рассчитана стоимость полиса и доступно оформление") {
             try {
                 policyPriceBlock
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldHave(
                         matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год")
                             .because("После выбора адреса должна появиться стоимость полиса в ₽ / год")
@@ -149,7 +151,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
      */
     private fun typeAndPickSuggestion(input: SelenideElement, text: String) {
         input
-            .scrollIntoView("{block: 'center'}")
+            .scrollIntoView(instant().block(center))
             .shouldBe(visible.because("Поле адреса должно быть видно"))
             .shouldBe(enabled.because("Поле адреса должно быть доступно для ввода"))
             .click()

@@ -2,6 +2,8 @@ package ru.alfastrah.test.pages.osago
 
 import com.codeborne.selenide.Condition.enabled
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$x`
 import com.codeborne.selenide.Selenide.open
@@ -84,7 +86,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
         try {
             // Ссылка в тексте «Как рассчитать стоимость» открывается в НОВОЙ вкладке (target=_blank).
             calculateLink
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Ссылка «рассчитать страховку» должна быть видна"))
                 .click()
 

@@ -1,6 +1,8 @@
 package ru.alfastrah.test.pages
 
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$x`
 import com.codeborne.selenide.Selenide.open
 import com.codeborne.selenide.WebDriverRunner.url
@@ -47,7 +49,7 @@ class ProductLandingPage(
     fun clickCalculate(): ProductCalcPage = allureStep("Нажать «${landing.ctaText}» на лендинге «${landing.title}»") {
         try {
             calcCta
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("CTA «${landing.ctaText}» должна быть видна"))
                 .click()
         } catch (e: Throwable) {

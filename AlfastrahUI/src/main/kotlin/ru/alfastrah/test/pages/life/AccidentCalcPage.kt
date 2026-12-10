@@ -4,6 +4,8 @@ import com.codeborne.selenide.Condition.attributeMatching
 import com.codeborne.selenide.Condition.enabled
 import com.codeborne.selenide.Condition.matchText
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$$x`
 import com.codeborne.selenide.Selenide.`$x`
@@ -86,7 +88,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
     fun selectSum(sum: String): AccidentCalcPage = allureStep("Выбрать страховую сумму $sum ₽") {
         try {
             sumChip(sum)
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Быстрый выбор суммы $sum ₽ должен быть доступен"))
                 .click()
 
@@ -100,7 +102,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
     fun clickCalculate(): AccidentCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
             calculateButton
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(
                     enabled
                         .because("Кнопка «Рассчитать» должна стать доступной после выбора суммы")
@@ -115,7 +117,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
     fun checkPolicyPriceIsShown(): AccidentCalcPage = allureStep("Проверить, что рассчитана стоимость полиса") {
         try {
             policyPriceBlock
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldHave(
                     matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год")
                         .because("После расчёта должна появиться стоимость полиса в ₽ / год")

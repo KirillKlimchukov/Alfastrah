@@ -2,6 +2,8 @@ package ru.alfastrah.test.pages.travel
 
 import com.codeborne.selenide.CollectionCondition
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$$`
 import com.codeborne.selenide.Selenide.`$x`
@@ -82,7 +84,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
     fun chooseCountry(name: String): VzrCalcPage = allureStep("Выбрать страну поездки «$name»") {
         try {
             countryChip(name)
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Быстрый выбор страны «$name» должен быть доступен"))
                 .click()
         } catch (e: Throwable) {
@@ -95,7 +97,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
         allureStep("Указать дату рождения первого участника") {
             try {
                 firstBirthdatePlaceholder
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Поле «Первый участник» должно быть видно"))
                     .click()
 
@@ -114,7 +116,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
     fun clickCalculate(): VzrCalcPage = allureStep("Нажать «Рассчитать стоимость»") {
         try {
             calculateButton
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
@@ -127,6 +129,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
         allureStep("Проверить, что расчёт выдал программы со стоимостью") {
             try {
                 programsHeading
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(
                         visible
                             .because("После расчёта сайт должен показать блок «Выберите программу»")

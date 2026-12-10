@@ -3,6 +3,8 @@ package ru.alfastrah.test.pages.housing
 import com.codeborne.selenide.Condition.enabled
 import com.codeborne.selenide.Condition.matchText
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$$x`
 import com.codeborne.selenide.Selenide.`$x`
@@ -107,12 +109,12 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
         allureStep("Указать кредит: остаток долга $debt ₽, дата кредитного договора $creditDocDate") {
             try {
                 debtInput
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Поле «Остаток долга» должно быть видно"))
                     .setValue(debt)
 
                 creditDocDateInput
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Поле даты кредитного договора должно быть видно"))
                     .setValue(creditDocDate)
             } catch (e: Throwable) {
@@ -125,12 +127,12 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
         allureStep("Указать объект: город «$city», год постройки $buildYear") {
             try {
                 cityQuickLink(city)
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Быстрый выбор города «$city» должен быть доступен"))
                     .click()
 
                 buildYearInput
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Поле года постройки должно быть видно"))
                     .setValue(buildYear.toString())
             } catch (e: Throwable) {
@@ -143,7 +145,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
         allureStep("Указать заёмщика: дата рождения $birthDate, спорт «$sport», без хронических заболеваний") {
             try {
                 birthDateInput
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldBe(visible.because("Поле даты рождения заёмщика должно быть видно"))
                     .setValue(birthDate)
 
@@ -153,7 +155,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                 sportSelect.shouldBe(visible.because("Поле «Спорт» должно быть видно"))
 
                 sportSelect
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .click()
 
                 sportOption(sport)
@@ -161,7 +163,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                     .click()
 
                 radioLabel("Нет заболевания")
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .click()
             } catch (e: Throwable) {
                 fail(e, "Failed to fill borrower data: ${e.message}")
@@ -172,7 +174,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
     fun clickCalculate(): MortgageCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
             calculateButton
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(
                     enabled
                         .because("Кнопка «Рассчитать» должна стать доступной после заполнения формы")
@@ -187,7 +189,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
     fun checkPolicyPriceIsShown(): MortgageCalcPage = allureStep("Проверить, что рассчитана стоимость полиса") {
         try {
             policyPriceBlock
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldHave(
                     matchText("\\d[\\d\\s\\u00a0]*₽\\s*/\\s*год")
                         .because("После расчёта должна появиться стоимость полиса в ₽ / год")

@@ -13,7 +13,7 @@ Kotlin + JUnit 5 + Allure. Тесты управляют настоящим бр
 
 ## Commands
 
-Maven (JDK 17+, Kotlin 2.4; в CI — `tool 'Maven'` + `JDK 21`). Запуск из каталога `AlfastrahUI`.
+Maven (JDK 21+, Kotlin 2.4; в CI — `tool 'Maven'` + `JDK 21`). Запуск из каталога `AlfastrahUI`.
 Проект намеренно держится совместимым с Maven-версией `AlfaSiteUI` из ms-tests (закрытый контур) — её `pom.xml`,
 `Jenkinsfile` и `AmisReporter` переносятся без конвертации.
 

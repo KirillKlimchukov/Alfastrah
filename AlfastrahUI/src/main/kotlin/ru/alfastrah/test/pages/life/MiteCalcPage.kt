@@ -5,6 +5,8 @@ import com.codeborne.selenide.Condition.enabled
 import com.codeborne.selenide.Condition.exactText
 import com.codeborne.selenide.Condition.matchText
 import com.codeborne.selenide.Condition.visible
+import com.codeborne.selenide.ScrollIntoViewOptions.Block.center
+import com.codeborne.selenide.ScrollIntoViewOptions.instant
 import com.codeborne.selenide.Selenide.`$`
 import com.codeborne.selenide.Selenide.`$$`
 import com.codeborne.selenide.Selenide.`$$x`
@@ -90,7 +92,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
     fun fillCity(city: String): MiteCalcPage = allureStep("Указать город «$city»") {
         try {
             cityInput
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Поле города должно быть видно"))
                 .shouldBe(enabled.because("Поле города должно быть доступно для ввода"))
 
@@ -113,7 +115,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
     fun fillAdults(count: Int): MiteCalcPage = allureStep("Указать число взрослых: $count") {
         try {
             adultsInput
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Поле числа взрослых должно быть видно"))
                 .setValue(count.toString())
         } catch (e: Throwable) {
@@ -125,7 +127,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
     fun fillChildren(count: Int): MiteCalcPage = allureStep("Указать число детей: $count") {
         try {
             childrenInput
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(visible.because("Поле числа детей должно быть видно"))
                 .setValue(count.toString())
         } catch (e: Throwable) {
@@ -137,7 +139,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
     fun clickCalculate(): MiteCalcPage = allureStep("Нажать «Рассчитать»") {
         try {
             calculateButton
-                .scrollIntoView("{block: 'center'}")
+                .scrollIntoView(instant().block(center))
                 .shouldBe(
                     enabled
                         .because("Кнопка «Рассчитать» должна стать доступной после заполнения формы")
@@ -159,7 +161,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
                     )
 
                 programRowWithPrice
-                    .scrollIntoView("{block: 'center'}")
+                    .scrollIntoView(instant().block(center))
                     .shouldHave(
                         matchText("\\d[\\d\\s\\u00a0]*₽")
                             .because("В строке программы должна быть стоимость в рублях")
