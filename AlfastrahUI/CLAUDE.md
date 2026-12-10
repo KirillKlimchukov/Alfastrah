@@ -13,31 +13,36 @@ Kotlin + JUnit 5 + Allure. Тесты управляют настоящим бр
 
 ## Commands
 
-Gradle wrapper (Gradle 9.6, JVM toolchain 25, Kotlin 2.4). Запуск из каталога `AlfastrahUI`.
+Maven (JDK 17+, Kotlin 2.4; в CI — `tool 'Maven'` + `JDK 21`). Запуск из каталога `AlfastrahUI`.
+Проект намеренно держится совместимым с Maven-версией `AlfaSiteUI` из ms-tests (закрытый контур) — её `pom.xml`,
+`Jenkinsfile` и `AmisReporter` переносятся без конвертации.
 
 ```bash
-./gradlew test                                   # все тесты, локальный браузер, DESKTOP
-./gradlew test -Dtest.device=MOBILE              # то же с эмуляцией телефона
-./gradlew test --tests "*.MainPageTest"          # один класс
+mvn test -Dtest.isRemote=false                       # все тесты, локальный браузер, DESKTOP
+mvn test -Dtest.isRemote=false -Dtest.device=MOBILE  # то же с эмуляцией телефона
+mvn test -Dtest=MainPageTest                         # один класс (Class#method — один тест)
 ```
 
-- Параметры прогона — **JVM system properties** (`-Dtest.xxx=...` в командной строке gradle), а не `-P`.
-  `build.gradle.kts` пробрасывает их в тестовую JVM:
-  - `test.isRemote=true` — удалённый Selenoid (адрес в `-Dtest.selenoidHost=http://host:4444/wd/hub/`); по умолчанию локально.
+- Параметры прогона — **JVM system properties** (`-Dtest.xxx=...`). `pom.xml` задаёт дефолты в `<properties>`
+  и пробрасывает их в тестовую JVM через surefire `systemPropertyVariables`:
+  - `test.isRemote` — **по умолчанию `true`** (Selenoid `http://10.213.36.30:4444/wd/hub/`, доступен только из контура);
+    для локального браузера явно `-Dtest.isRemote=false`. Адрес — `-Dtest.selenoidHost=...`.
   - `test.device=DESKTOP|TABLET|MOBILE` — «устройство» (размер окна + эмуляция Chrome), см. `enums/Device.kt`.
   - `test.env=PROD` — контур (см. `enums/Environment.kt`).
-- `-PmaxRetries=N` — повторы упавших тестов (настоящий Gradle project property, по умолчанию `0`).
-- Тесты идут **конкурентно** (`@Execution(CONCURRENT)` на `SuiteBase`); общий конфиг Selenide глобален —
-  не добавлять мутабельное глобальное состояние.
-- Allure-результаты — `build/allure-results/`, логи — `build/log/`. Отчёт: `allure serve build/allure-results`.
+  - `test.blockHosts`, `test.curatorHeaderName/Value` — диагностика и заголовок для прохода через куратор.
+- Повторы упавших тестов: `-Dsurefire.rerunFailingTestsCount=N` (по умолчанию выключены).
+- Тесты идут **конкурентно** (`@Execution(CONCURRENT)` на `SuiteBase`, 4 потока в `junit-platform.properties`);
+  общий конфиг Selenide глобален — не добавлять мутабельное глобальное состояние.
+- Allure-результаты — `target/allure-results/`, логи — `target/log/`.
+- Отправка результатов в AMIS — `mvn exec:java -Damis.endpoint=...` после прогона, см. `docs/AMIS.md`; CI — `docs/CI.md`.
 
 ## Important gotchas
 
 - **Framework-код живёт в `src/main`, не в `src/test`.** Page objects, `SuiteBase`, `TestData`, `TestContext`,
   инициализаторы и extensions — в `src/main/kotlin/ru/alfastrah/test/...`; в `src/test` — только `@Test`-классы.
-- **Allure `@Step`/`@Attachment` требуют AspectJ weaver agent** — он подключён в `build.gradle.kts` к задаче `test`.
-- **JDK 25 → bytecode major 69.** ASM-агенты/плагины (`aspectjweaver`, `test-retry`) должны быть достаточно новыми
-  (`aspectjweaver` ≥ 1.9.25.1, `test-retry` ≥ 1.6.4); при повышении toolchain сначала обновить их.
+- **Allure `@Step`/`@Attachment` требуют AspectJ weaver agent** — он подключён в `pom.xml` как `-javaagent` в `argLine` surefire.
+- **Новый JDK → новый bytecode.** ASM-агенты (`aspectjweaver`) должны быть достаточно новыми
+  (JDK 25 требует ≥ 1.9.25.1); при повышении JDK сначала обновить их.
 - **Пакет совпадает с путём каталога** (`ru.alfastrah.test.*`).
 - Сайт публичный и живой: тесты **не должны оформлять реальные заявки/покупки/платежи** и не должны отправлять
   персональные данные. Расчёт (калькулятор) — да, оформление — нет, если иное явно не согласовано.

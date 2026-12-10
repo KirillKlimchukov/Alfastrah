@@ -18,7 +18,7 @@ object Logger {
     private val fileDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
     private val logEventFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
 
-    private const val LOG_DIR = "build/log"
+    private const val LOG_DIR = "target/log"
 
     private val lock = ReentrantLock()
 
@@ -45,7 +45,7 @@ object Logger {
     /**
      * Starts a dedicated log file for [testName]. The file is named after the test and the
      * moment it started, e.g. `MyTest_should_login_2026-07-31_10-15-30.log`, and lives directly
-     * under `build/log`.
+     * under `target/log`.
      */
     fun startTestLog(testName: String) {
         lock.withLock {

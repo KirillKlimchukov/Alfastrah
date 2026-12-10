@@ -10,7 +10,7 @@ class TestData {
         if (System.getProperty("test.isRemote") != null && System.getProperty("test.isRemote").isNotBlank()) {
             System.getProperty("test.isRemote").toBoolean()
         } else {
-            false
+            true
         }
 
     val environment = Environment.current
@@ -19,13 +19,26 @@ class TestData {
     val browser = Browser.CHROME_128
 
     // Адрес Selenoid-грида для удалённого запуска: -Dtest.selenoidHost=http://host:4444/wd/hub/
-    val remoteSelenoidHost: String = System.getProperty("test.selenoidHost").orEmpty()
+    // По умолчанию — Selenoid на 10.213.36.30 (задаётся в pom.xml); плейсхолдер ${...} из pom
+    // (когда свойство не передано) отбрасываем и используем дефолт.
+    val remoteSelenoidHost: String = System.getProperty("test.selenoidHost")
+        ?.takeIf { it.isNotBlank() && !it.startsWith("\${") }
+        ?: DEFAULT_SELENOID_HOST
+
+    companion object {
+        const val DEFAULT_SELENOID_HOST = "http://10.213.36.30:4444/wd/hub/"
+    }
     val baseUrl = environment.baseUrl
 
     // Заголовок для прохода через куратор: -Dtest.curatorHeaderName=... -Dtest.curatorHeaderValue=...
-    // Пустое имя отключает передачу заголовка.
-    val curatorHeaderName: String = System.getProperty("test.curatorHeaderName") ?: "x-clientwaytesting"
-    val curatorHeaderValue: String = System.getProperty("test.curatorHeaderValue") ?: "selenoid"
+    // Пустое имя отключает передачу заголовка. Значение из pom может прийти плейсхолдером ${...} —
+    // тогда свойство не задано, берём дефолт.
+    val curatorHeaderName: String = System.getProperty("test.curatorHeaderName")
+        ?.takeIf { !it.startsWith("\${") }
+        ?: "x-clientwaytesting"
+    val curatorHeaderValue: String = System.getProperty("test.curatorHeaderValue")
+        ?.takeIf { !it.startsWith("\${") }
+        ?: "selenoid"
 
     val random = (111111..999999).random()
 

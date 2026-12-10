@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>AdtApiTests</groupId>
+    <artifactId>AlfaSiteUI</artifactId>
+    <version>1.0.0</version>
+
+    <properties>
+        <jdk.version>17</jdk.version>
+        <kotlin.version>2.4.21</kotlin.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <allure.version>3.1.1</allure.version>
+        <selenide.version>7.19.1</selenide.version>
+        <junit.version>6.1.3</junit.version>
+        <aspectjweaver.version>1.9.27</aspectjweaver.version>
+        <webdrivermanager.version>6.4.0</webdrivermanager.version>
+
+        <!-- Selenoid-грид по умолчанию (хост 10.213.36.30, UI: http://10.213.36.30:8080).
+             Используется только при -Dtest.isRemote=true; переопределяется через -Dtest.selenoidHost=... -->
+        <test.isRemote>true</test.isRemote>
+        <test.selenoidHost>http://10.213.36.30:4444/wd/hub/</test.selenoidHost>
+        <!-- Диагностика зависания window.load из-за сторонних хостов: -Dtest.blockHosts=host1,host2 -->
+        <test.blockHosts></test.blockHosts>
+        <!-- Заголовок для прохода через куратор (CDP Network.setExtraHTTPHeaders); пустое имя отключает -->
+        <test.curatorHeaderName>x-clientwaytesting</test.curatorHeaderName>
+        <test.curatorHeaderValue>selenoid</test.curatorHeaderValue>
+    </properties>
+
+    <dependencies>
+        <!-- Kotlin -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+            <version>${kotlin.version}</version>
+        </dependency>
+
+        <!-- JUnit 5 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+        </dependency>
+
+        <!-- Selenide -->
+        <dependency>
+            <groupId>com.codeborne</groupId>
+            <artifactId>selenide</artifactId>
+            <version>${selenide.version}</version>
+        </dependency>
+
+        <!-- Allure -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-junit-platform</artifactId>
+            <version>${allure.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-selenide</artifactId>
+            <version>${allure.version}</version>
+        </dependency>
+
+        <!-- AspectJ (обязателен для @Step, @Attachment). Подключается как -javaagent к surefire -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <version>${aspectjweaver.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- WebDriverManager -->
+        <dependency>
+            <groupId>io.github.bonigarcia</groupId>
+            <artifactId>webdrivermanager</artifactId>
+            <version>${webdrivermanager.version}</version>
+        </dependency>
+
+        <!-- Apache Commons IO (копирование видео из Selenoid в Extentions.kt) -->
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.18.0</version>
+        </dependency>
+
+        <!-- Logback (logback-test.xml) -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.5.18</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Jackson: JSON-payload для отправки результатов в AMIS (report/AmisReporter.kt) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.15.2</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>
+        <testSourceDirectory>${project.basedir}/src/test/kotlin</testSourceDirectory>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>2.7</version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
+                <version>${kotlin.version}</version>
+                <configuration>
+                    <jvmTarget>${jdk.version}</jvmTarget>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>test-compile</id>
+                        <goals>
+                            <goal>test-compile</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Публикует пути к артефактам как maven-свойства: ${org.aspectj:aspectjweaver:jar} для -javaagent -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>expose-dependency-properties</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <!-- Параллельный запуск настраивается в src/test/resources/junit-platform.properties -->
+                    <argLine>-javaagent:${org.aspectj:aspectjweaver:jar} -Dfile.encoding=UTF-8</argLine>
+                    <systemPropertyVariables>
+                        <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                        <allure.link.issue.pattern>https://ji.alfastrah.ru/browse/{}</allure.link.issue.pattern>
+                        <!-- Параметры прогона, передаваемые как -Dtest.xxx=... (как в Gradle-варианте) -->
+                        <test.isRemote>${test.isRemote}</test.isRemote>
+                        <test.env>${test.env}</test.env>
+                        <test.device>${test.device}</test.device>
+                        <test.selenoidHost>${test.selenoidHost}</test.selenoidHost>
+                        <test.blockHosts>${test.blockHosts}</test.blockHosts>
+                        <test.curatorHeaderName>${test.curatorHeaderName}</test.curatorHeaderName>
+                        <test.curatorHeaderValue>${test.curatorHeaderValue}</test.curatorHeaderValue>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
+            <!-- Отправка результатов в AMIS API после прогона тестов (report/AmisReporter.kt): -->
+            <!-- mvn -f AlfaSiteUI exec:java -Damis.endpoint=...   (см. docs/AMIS.md) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>ru.alfastrah.test.reporting.AmisReporter</mainClass>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <!-- 3.x: генерирует отчёт Allure 3, совместим с адаптером allure.version=3.1.1.
+                     2.10.0 тянул Allure CLI 2.8.1, который молча отбрасывал результаты нового формата → пустой отчёт. -->
+                <version>3.2.0</version>
+                <configuration>
+                    <!-- Используем локально установленный Node (положен в .allure/node-v<версия>-win-x64),
+                         т.к. nodejs.org недоступен из корпоративной сети -->
+                    <nodeVersion>24.15.0</nodeVersion>
+                    <!-- Корпоративный npm-proxy (npmjs.org недоступен) -->
+                    <npmRegistry>https://nx.alfastrah.ru/repository/npm-proxy/</npmRegistry>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -69,7 +69,7 @@ fun downloadVideoAndAttachToAllure(url: String) {
     val videoFile =
         File(
             System.getProperty("user.dir") +
-                    "/build/allure-results/videos/${
+                    "/target/allure-results/videos/${
                         url.substringAfterLast(
                             '/'
                         ).substringBeforeLast('.')

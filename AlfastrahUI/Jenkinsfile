@@ -1,89 +1,112 @@
-pipeline {
-    agent any
+#!/usr/bin/env groovy
+/**
+ * Jenkins Pipeline для UI-мониторинга AlfaSiteUI (монорепозиторий ms-tests).
+ *
+ * Job: Pipeline from SCM, Script Path = AlfaSiteUI/Jenkinsfile.
+ * Инструменты (tool 'Maven' и tool 'JDK 21') задаются в настройках job'а.
+ *
+ * Прогоняет весь набор UI-тестов модуля на выбранном устройстве (по умолчанию DESKTOP)
+ * против Selenoid и всегда публикует JUnit- и Allure-отчёт.
+ *
+ * В конце (в finally) результаты отправляются в AMIS API — измерения для Grafana и аннотация
+ * при падении сборки. Подробности — docs/CI.md и docs/AMIS.md.
+ */
+node {
+    def mvnHome
+    def jdkHome
 
-    parameters {
-        string(name: 'GIT_BRANCH', defaultValue: 'main', description: 'Ветка репозитория для сборки.')
-        string(name: 'TEST_PATTERN', defaultValue: '', description: 'Gradle --tests фильтр. Пусто = все тесты.')
-        string(name: 'MAX_RETRIES', defaultValue: '1', description: 'Кол-во повторов упавшего теста (test-retry plugin).')
-        choice(name: 'DEVICE', choices: ['DESKTOP', 'TABLET', 'MOBILE'], description: 'Эмулируемое устройство.')
-        string(name: 'SELENOID_HOST', defaultValue: '', description: 'Адрес Selenoid, напр. http://host:4444/wd/hub/')
+    def testName = 'AlfaSiteUI'
+    def device = params.DEVICE ?: 'DESKTOP'
+    def isRemote = params.IS_REMOTE == null ? true : params.IS_REMOTE
+    def selenoidHost = params.SELENOID_HOST ?: 'http://10.213.36.30:4444/wd/hub/'
+
+    properties([
+            buildDiscarder(logRotator(
+                    daysToKeepStr: '1',
+                    numToKeepStr: '30',
+                    artifactDaysToKeepStr: '1',
+                    artifactNumToKeepStr: '30'
+            )),
+            disableConcurrentBuilds(),
+            parameters([
+                    choice(name: 'DEVICE', choices: ['DESKTOP', 'TABLET', 'MOBILE'],
+                            description: 'Устройство эмуляции (размер окна + mobile-emulation)'),
+                    booleanParam(name: 'IS_REMOTE', defaultValue: true,
+                            description: 'true — Selenoid, false — локальный Chrome/драйвер на хосте'),
+                    string(name: 'SELENOID_HOST', defaultValue: 'http://10.213.36.30:4444/wd/hub/',
+                            description: 'Адрес Selenoid-грида (используется при IS_REMOTE=true)'),
+                    string(name: 'TEST_FILTER', defaultValue: '',
+                            description: 'Фильтр surefire: MainPageTest, osago.OsagoCalcJourneyTest или Class#method. Пусто — весь набор'),
+                    string(name: 'EXTRA_MVN_ARGS', defaultValue: '',
+                            description: 'Дополнительные аргументы Maven, например -Dtest.blockHosts=ad.adriver.ru'),
+                    string(name: 'AMIS_ENDPOINT', defaultValue: 'http://amis-api.vesta.ru/api/v1',
+                            description: 'База AMIS API для отправки результатов. Пусто — не отправлять. ' +
+                                    'По HTTPS сервер отдаёт самоподписанный сертификат (K8s ingress), ' +
+                                    'поэтому из JVM используем HTTP. Для отладки: .../api/v1/test (тестовая БД)')
+            ])
+    ])
+
+    stage('Preparation') {
+        checkout scm
+        mvnHome = tool 'Maven'
+        jdkHome = tool 'JDK 21'
+        env.JAVA_HOME = "${jdkHome}"
+        env.PATH = "${jdkHome}/bin:${mvnHome}/bin:${env.PATH}"
     }
 
-    options {
-        timestamps()
-        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '15'))
-        timeout(time: 60, unit: 'MINUTES')
-        disableConcurrentBuilds()
-    }
-
-    tools {
-        gradle 'Gradle-9-6-0'
-        jdk 'JDK25'
-    }
-
-    environment {
-        WORKDIR = 'AlfastrahUI'
-        // TODO: указать URL репозитория и credentialsId после настройки CI
-        GIT_URL = 'https://github.com/KirillKlimchukov/Alfastrah.git'
-        GRADLE_OPTS = '-Dorg.gradle.console=plain -Dorg.gradle.daemon=false'
-    }
-
-    stages {
-        stage('Checkout') {
-            steps {
-                git branch: params.GIT_BRANCH, url: env.GIT_URL
+    try {
+        stage('Run Tests') {
+            def args = [
+                    "'${mvnHome}/bin/mvn' -B -ntp clean test",
+                    '-f AlfaSiteUI',
+                    "-Dtest.device=${device}",
+                    "-Dtest.isRemote=${isRemote}",
+                    "-Dtest.selenoidHost=${selenoidHost}",
+                    '-Dtest.env=PROD'
+            ]
+            if (params.TEST_FILTER?.trim()) {
+                args << "-Dtest=${params.TEST_FILTER.trim()}"
             }
-        }
-
-        stage('Build & Test') {
-            steps {
-                dir(env.WORKDIR) {
-                    script {
-                        def gradleArgs = "clean test --no-daemon --stacktrace " +
-                                         "-Dtest.isRemote=true " +
-                                         "-Dtest.selenoidHost=${params.SELENOID_HOST} " +
-                                         "-Dtest.device=${params.DEVICE} " +
-                                         "-PmaxRetries=${params.MAX_RETRIES}"
-
-                        if (params.TEST_PATTERN?.trim()) {
-                            gradleArgs += " --tests \"${params.TEST_PATTERN.trim()}\""
-                        }
-
-                        if (isUnix()) {
-                            sh "gradle ${gradleArgs}"
-                        } else {
-                            bat "gradle ${gradleArgs}"
-                        }
-                    }
-                }
+            if (params.EXTRA_MVN_ARGS?.trim()) {
+                args << params.EXTRA_MVN_ARGS.trim()
             }
+
+            sh "'${mvnHome}/bin/mvn' -version"
+            def cmd = args.join(' ')
+            echo "${testName} [${device}]: ${cmd}"
+            sh cmd
         }
-    }
-
-    post {
-        always {
-            junit testResults: "${env.WORKDIR}/build/test-results/test/*.xml", allowEmptyResults: true
-
-            script {
+    } catch (e) {
+        echo "${testName}: прогон завершился с ошибкой — ${e.message}"
+        currentBuild.result = 'FAILURE'
+    } finally {
+        stage('Test Results') {
+            junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
+            archiveArtifacts artifacts: 'AlfaSiteUI/target/log/**', allowEmptyArchive: true
+        }
+        stage('Allure Reports') {
+            allure commandline: 'allure',
+                   includeProperties: false,
+                   results: [[path: 'AlfaSiteUI/target/allure-results']]
+        }
+        stage('Report to AMIS') {
+            if (params.AMIS_ENDPOINT?.trim()) {
                 try {
-                    allure([
-                        includeProperties: false,
-                        jdk: '',
-                        results: [[path: "${env.WORKDIR}/build/allure-results"]]
-                    ])
-                } catch (Throwable t) {
-                    echo "Allure-отчёт пропущен (нет Allure Jenkins Plugin?): ${t.message}"
+                    sh "'${mvnHome}/bin/mvn' -B -ntp -f AlfaSiteUI exec:java " +
+                            "-Damis.endpoint=${params.AMIS_ENDPOINT.trim()} " +
+                            "-Damis.device=${device} " +
+                            "-Damis.env=PROD " +
+                            "-Damis.buildResult=${currentBuild.currentResult} " +
+                            "-Damis.durationSec=${currentBuild.duration / 1000} " +
+                            "-Damis.buildUrl=${env.BUILD_URL} " +
+                            "-Damis.allureUrl=${env.BUILD_URL}allure/"
+                } catch (e) {
+                    // AMIS не должен ронять сборку: результаты тестов уже собраны и опубликованы
+                    echo "AMIS: отчёт не отправлен — ${e.message}"
                 }
+            } else {
+                echo 'AMIS: endpoint не задан — отправка отключена'
             }
-
-            archiveArtifacts(
-                artifacts: "${env.WORKDIR}/build/log/**, ${env.WORKDIR}/build/allure-results/**, ${env.WORKDIR}/build/reports/tests/**",
-                allowEmptyArchive: true,
-                fingerprint: false
-            )
-        }
-        cleanup {
-            cleanWs()
         }
     }
 }

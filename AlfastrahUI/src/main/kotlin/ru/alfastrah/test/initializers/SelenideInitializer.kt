@@ -68,7 +68,7 @@ class SelenideInitializer(
         // eager: open() возвращается после DOMContentLoaded, не дожидаясь картинок/счётчиков/чат-виджета.
         // Готовность страницы подтверждают явные ожидания в checkThePageIsLoaded().
         Configuration.pageLoadStrategy = "eager"
-        Configuration.reportsFolder = "build/allure-results/screenshots"
+        Configuration.reportsFolder = "target/allure-results/screenshots"
 
         configureRemoteCapabilities(testInfo, testData)
 
@@ -84,10 +84,13 @@ class SelenideInitializer(
                 put("enableVNC", true)
                 put("enableVideo", true)
                 put("name", testInfo.displayName)
+                put("sessionTimeout", "3m")
             }
 
-            val capabilities = DesiredCapabilities()
-            capabilities.merge(Configuration.browserCapabilities)
+            // merge() не мутирует исходный объект, поэтому selenoid-опции обязаны попадать
+            // в новую копию DesiredCapabilities. Копия ещё и защищает capabilities из enum
+            // Browser (это общий синглтон для параллельных тестов) от мутации.
+            val capabilities = DesiredCapabilities(Configuration.browserCapabilities)
             capabilities.setCapability("selenoid:options", selenoidOptions)
             capabilities.setCapability("goog:loggingPrefs", LoggingPreferences().apply {
                 enable(LogType.BROWSER, Level.ALL)
@@ -120,6 +123,13 @@ class SelenideInitializer(
     }
 
     fun setupWebDriverManager(): SelenideInitializer {
+
+        // При удалённом запуске драйвер создаёт Selenoid: локальный chromedriver/geckodriver
+        // не нужен (WebDriverManager его не скачивает и не разрешает версию).
+        if (testData.isRemote) {
+            Logger.info("Remote mode: selenoid ${testData.remoteSelenoidHost}, local webdriver setup skipped")
+            return this
+        }
 
         when (testData.browser) {
             Browser.CHROME_128 -> {

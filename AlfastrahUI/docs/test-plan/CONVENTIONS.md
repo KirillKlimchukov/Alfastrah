@@ -110,7 +110,7 @@ class XxxJourneyTest : SuiteBase() {
 ```
 
 Теги: `smoke` — страница/расчёт доступны; `journey` — сквозной клиентский путь; `<domain>` — продукт.
-Запуск по устройству: `./gradlew test -Dtest.device=MOBILE`.
+Запуск по устройству: `mvn test -Dtest.device=MOBILE`.
 
 ## Правила для тестовых данных
 
