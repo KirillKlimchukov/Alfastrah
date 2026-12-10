@@ -97,7 +97,6 @@ node {
                             "-Damis.device=${device} " +
                             "-Damis.env=PROD " +
                             "-Damis.buildResult=${currentBuild.currentResult} " +
-                            "-Damis.durationSec=${currentBuild.duration / 1000} " +
                             "-Damis.buildUrl=${env.BUILD_URL} " +
                             "-Damis.allureUrl=${env.BUILD_URL}allure/"
                 } catch (e) {

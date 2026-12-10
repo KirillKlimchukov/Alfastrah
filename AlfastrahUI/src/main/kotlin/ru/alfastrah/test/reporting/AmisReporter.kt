@@ -1,6 +1,5 @@
 package ru.alfastrah.test.reporting
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.w3c.dom.Element
 import ru.alfastrah.test.logger.Logger
 import java.io.File
@@ -24,11 +23,14 @@ import javax.xml.parsers.DocumentBuilderFactory
  * `mvn -f AlfaSiteUI exec:java -Damis.endpoint=... -Damis.device=... -Damis.buildResult=...`
  * (см. шаг `Report to AMIS` в Jenkinsfile и docs/AMIS.md).
  *
- * Читает surefire-отчёты из `target/surefire-reports` (XML по классу теста) и отправляет в AMIS:
- * - агрегат по сборке (build_failed, tests_*, pass_rate, duration_sec);
- * - точку на каждый тест-кейс (passed/duration_sec + теги device/feature/test) — для таблицы
- *   упавших тестов в Grafana;
+ * Читает surefire-отчёты из `target/surefire-reports` (XML по классу теста) и отправляет в AMIS
+ * по одному `GET /write` на точку. В `value` уходит только 0 (успех) или 1 (падение), всё остальное — теги:
+ * - `measurement=ui_test` — точка на каждый тест-кейс (теги device/env/feature/test_class/test);
+ * - `measurement=ui_build` — точка на сборку;
  * - событие-аннотацию (write_events) при неуспешной сборке со ссылками на Jenkins и Allure.
+ *
+ * Длительности и счётчики намеренно не отправляются: все значения попадают в одно поле `value`
+ * и при усреднении на графике смешались бы с 0/1.
  *
  * Конфигурация — system properties (`-Damis.*`), с fallback на переменные окружения.
  * Пустой `amis.endpoint` отключает отправку.
@@ -40,16 +42,15 @@ object AmisReporter {
     private const val DEFAULT_REPORTS_DIR = "target/surefire-reports"
 
     private val mskTime: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
-    private val mapper = ObjectMapper()
     private val http: HttpClient = newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .build()
 
-    /** Один тестsrc -кейс из surefire XML. */
+    /** Один тест-кейс из surefire XML. [className] — `@DisplayName` класса, [javaClass] — его полное имя. */
     private data class TestCase(
         val className: String,
+        val javaClass: String,
         val name: String,
-        val timeSec: Double,
         val failed: Boolean,
         val skipped: Boolean
     )
@@ -64,7 +65,6 @@ object AmisReporter {
         val buildResult: String?,
         val buildUrl: String?,
         val allureUrl: String?,
-        val durationSec: Double?,
         val reportsDir: File,
         val dryRun: Boolean
     )
@@ -81,127 +81,118 @@ object AmisReporter {
         val cases = parseSurefire(config.reportsDir)
 
         val total = cases.size
+
         val failed = cases.count { it.failed }
-        val skipped = cases.count { it.skipped }
-        val passed = total - failed - skipped
-        val testsTime = cases.filter { !it.skipped }.sumOf { it.timeSec }
 
         val buildResult = config.buildResult ?: if (failed > 0) "FAILURE" else "SUCCESS"
-        val buildFailed = if (buildResult.equals("SUCCESS", ignoreCase = true)) 0 else 1
 
-        val points = mutableListOf<Map<String, Any>>()
-        cases.filter { !it.skipped }.forEach { case ->
-            points += testPoint(case, config, time)
-        }
-        points += summaryPoint(
-            config, time, buildFailed, total, passed, failed, skipped,
-            config.durationSec ?: testsTime
-        )
+        val buildPassed = buildResult.equals("SUCCESS", ignoreCase = true)
+
+        val urls = cases
+            .filter { !it.skipped }
+            .map { testUrl(it, config, time) } + buildUrl(buildPassed, config, time)
 
         val payloadFile = payloadFile(config)
+
         payloadFile.parentFile?.mkdirs()
-        val json = mapper.writeValueAsString(points)
-        payloadFile.writeText(json, Charsets.UTF_8)
-        Logger.info(
-            "AMIS: сформировано точек ${points.size} (тестов $total, упало $failed), " +
-                    "payload: ${payloadFile.path}"
-        )
+
+        payloadFile.writeText(urls.joinToString("\n"), Charsets.UTF_8)
+
+        Logger.info("AMIS: сформировано точек ${urls.size} (тестов $total, упало $failed), payload: ${payloadFile.path}")
 
         if (config.dryRun) {
             Logger.info("AMIS: dry-run — отправка пропущена")
             return
         }
 
-        val response = postJson("${config.endpoint}/write", json)
-        Logger.info("AMIS: измерения отправлены, ответ: $response")
+        urls.forEach { get(it) }
 
-        if (buildFailed != 0 && !config.endpoint.endsWith("/test")) {
+        Logger.info("AMIS: измерения отправлены")
+
+        if (!buildPassed && !config.endpoint.endsWith("/test")) {
             writeEvent(config, time, total, failed)
         }
     }
 
-    private fun testPoint(case: TestCase, config: Config, time: String): Map<String, Any> = linkedMapOf(
-        "it_service" to config.itService,
-        "source" to config.source,
-        "time" to time,
-        "measurements" to linkedMapOf(
-            "passed" to if (case.failed) 0 else 1,
-            "duration_sec" to case.timeSec
-        ),
-        "tags" to linkedMapOf(
-            "device" to config.device,
-            "env" to config.env,
-            "result" to !case.failed,
-            "feature" to featureOf(case.className),
-            "test_class" to case.className,
-            "test" to case.name
+    private fun testUrl(case: TestCase, config: Config, time: String): String =
+        writeUrl(
+            config = config,
+            time = time,
+            measurement = "ui_test",
+            passed = !case.failed,
+            tags = listOf(
+                "feature" to featureOf(case.javaClass),
+                "test_class" to case.className,
+                "test" to case.name
+            )
         )
-    )
 
-    private fun summaryPoint(
+    private fun buildUrl(passed: Boolean, config: Config, time: String): String =
+        writeUrl(
+            config = config,
+            time = time,
+            measurement = "ui_build",
+            passed = passed,
+            tags = listOf(
+                "feature" to "build",
+                "test_class" to "Сборка целиком",
+                "test" to "build"
+            )
+        )
+
+    /** `value` — последним: так запрос проще читать и сверять с тем, что видно в Grafana. */
+    private fun writeUrl(
         config: Config,
         time: String,
-        buildFailed: Int,
-        total: Int,
-        passed: Int,
-        failed: Int,
-        skipped: Int,
-        durationSec: Double
-    ): Map<String, Any> = linkedMapOf(
-        "it_service" to config.itService,
-        "source" to config.source,
-        "time" to time,
-        "measurements" to linkedMapOf(
-            "build_failed" to buildFailed,
-            "tests_total" to total,
-            "tests_passed" to passed,
-            "tests_failed" to failed,
-            "tests_skipped" to skipped,
-            "pass_rate" to if (passed + failed > 0) Math.round(passed * 1000.0 / (passed + failed)) / 10.0 else 0.0,
-            "duration_sec" to durationSec
-        ),
-        "tags" to linkedMapOf(
+        measurement: String,
+        passed: Boolean,
+        tags: List<Pair<String, String>>
+    ): String {
+        val params = listOf(
+            "it_service" to config.itService,
+            "measurement" to measurement,
+            "source" to config.source,
+            "time" to time,
             "device" to config.device,
-            "env" to config.env,
-            "result" to (buildFailed == 0)
+            "env" to config.env
+        ) + tags + listOf(
+            "result" to passed.toString(),
+            "value" to if (passed) "0" else "1"
         )
-    )
+
+        return "${config.endpoint}/write?${query(params)}"
+    }
 
     private fun writeEvent(config: Config, time: String, total: Int, failed: Int) {
         val text = "Сборка: ${config.buildUrl ?: "-"}\nAllure: ${config.allureUrl ?: "-"}\n" +
                 "Тестов: $total, упало: $failed"
-        val query = listOf(
+        val params = listOf(
             "it_service" to config.itService,
             "time" to time,
             "title" to "FAILED AlfaSiteUI ${config.device}",
             "text" to text,
             "type" to "incident",
             "tags" to "jenkins,ui,${config.device},${config.itService}"
-        ).joinToString("&") { (key, value) -> "$key=${encode(value)}" }
+        )
 
-        val request = HttpRequest.newBuilder(URI.create("${config.endpoint}/write_events?$query"))
+        val response = get("${config.endpoint}/write_events?${query(params)}")
+
+        Logger.info("AMIS: событие добавлено, ответ: $response")
+    }
+
+    private fun get(url: String): String {
+        val request = HttpRequest.newBuilder(URI.create(url))
             .timeout(Duration.ofSeconds(30))
             .header("Accept", "application/json")
             .GET()
             .build()
-        val response = http.send(request, HttpResponse.BodyHandlers.ofString())
-        if (response.statusCode() !in 200..299) {
-            error("AMIS write_events ${response.statusCode()}: ${response.body()}")
-        }
-        Logger.info("AMIS: событие добавлено, ответ: ${response.body()}")
-    }
 
-    private fun postJson(url: String, body: String): String {
-        val request = HttpRequest.newBuilder(URI.create(url))
-            .timeout(Duration.ofSeconds(30))
-            .header("Content-Type", "application/json")
-            .header("Accept", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
-            .build()
         val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+
         if (response.statusCode() !in 200..299) {
             error("AMIS ${response.statusCode()}: ${response.body()}")
         }
+
         return response.body()
     }
 
@@ -219,13 +210,15 @@ object AmisReporter {
         val factory = DocumentBuilderFactory.newInstance()
         return files.flatMap { file ->
             val document = factory.newDocumentBuilder().parse(file)
+            // surefire пишет в classname testcase @DisplayName класса, а полное имя класса — только в testsuite
+            val javaClass = document.documentElement.getAttribute("name")
             val nodes = document.getElementsByTagName("testcase")
             (0 until nodes.length).map { index ->
                 val element = nodes.item(index) as Element
                 TestCase(
                     className = element.getAttribute("classname"),
+                    javaClass = javaClass,
                     name = element.getAttribute("name"),
-                    timeSec = element.getAttribute("time").toDoubleOrNull() ?: 0.0,
                     failed = element.getElementsByTagName("failure").length > 0 ||
                             element.getElementsByTagName("error").length > 0,
                     skipped = element.getElementsByTagName("skipped").length > 0
@@ -242,7 +235,10 @@ object AmisReporter {
     }
 
     private fun payloadFile(config: Config): File =
-        File(config.reportsDir.parentFile ?: File("target"), "amis-payload.json")
+        File(config.reportsDir.parentFile ?: File("target"), "amis-payload.txt")
+
+    private fun query(params: List<Pair<String, String>>): String =
+        params.joinToString("&") { (key, value) -> "$key=${encode(value)}" }
 
     private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
@@ -258,7 +254,6 @@ object AmisReporter {
             buildResult = setting("amis.buildResult", "AMIS_BUILD_RESULT", "").ifBlank { null },
             buildUrl = setting("amis.buildUrl", "BUILD_URL", "").ifBlank { null },
             allureUrl = setting("amis.allureUrl", "AMIS_ALLURE_URL", "").ifBlank { null },
-            durationSec = setting("amis.durationSec", "AMIS_DURATION_SEC", "").toDoubleOrNull(),
             reportsDir = File(reportsDir),
             dryRun = setting("amis.dryRun", "AMIS_DRY_RUN", "false").toBoolean()
         )
