@@ -84,6 +84,13 @@
             <version>${webdrivermanager.version}</version>
         </dependency>
 
+        <!-- Jackson (разбор результатов Allure в AmisReporter; копия внутри Allure переупакована и недоступна) -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.20.1</version>
+        </dependency>
+
         <!-- Apache Commons IO (копирование видео из Selenoid в Extentions.kt) -->
         <dependency>
             <groupId>commons-io</groupId>

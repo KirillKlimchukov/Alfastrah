@@ -98,7 +98,8 @@ node {
                             "-Damis.env=PROD " +
                             "-Damis.buildResult=${currentBuild.currentResult} " +
                             "-Damis.buildUrl=${env.BUILD_URL} " +
-                            "-Damis.allureUrl=${env.BUILD_URL}allure/"
+                            "-Damis.allureUrl=${env.BUILD_URL}allure/ " +
+                            "-Damis.allureReportDir=${env.WORKSPACE}/allure-report"
                 } catch (e) {
                     // AMIS не должен ронять сборку: результаты тестов уже собраны и опубликованы
                     echo "AMIS: отчёт не отправлен — ${e.message}"
