@@ -43,7 +43,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open OSAGO landing: ${e.message}")
+            fail(e, "Не удалось открыть страницу ОСАГО")
         }
         this
     }
@@ -53,7 +53,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
             check(url()?.contains(PATH) == true) { "Открылся не лендинг ОСАГО: ${url()}" }
             heading.shouldBe(visible.because("Заголовок «ОСАГО» должен быть виден"))
         } catch (e: Throwable) {
-            fail(e, "OSAGO landing is not fully loaded: ${e.message}")
+            fail(e, "Страница ОСАГО загрузилась не полностью")
         }
         this
     }
@@ -66,7 +66,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
                 .shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
                 .shouldBe(enabled.because("Кнопка «Рассчитать» в быстрой форме должна быть доступна"))
         } catch (e: Throwable) {
-            fail(e, "Fast calc form is not shown: ${e.message}")
+            fail(e, "Не показана форма быстрого расчёта ОСАГО")
         }
         this
     }
@@ -77,7 +77,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
                 .shouldBe(visible.because("Ссылка «купить онлайн» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click «купить онлайн»: ${e.message}")
+            fail(e, "Не удалось нажать «Купить онлайн»")
         }
         OsagoCalcPage()
     }
@@ -92,7 +92,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
 
             switchTo().window(1)
         } catch (e: Throwable) {
-            fail(e, "Failed to click «рассчитать страховку»: ${e.message}")
+            fail(e, "Не удалось нажать «Рассчитать страховку»")
         }
         OsagoCalcPage()
     }
@@ -103,7 +103,7 @@ class OsagoLandingPage : BasePage<OsagoLandingPage>("Лендинг ОСАГО")
                 .shouldBe(visible.because("Ссылка «продлить полис» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click «продлить полис»: ${e.message}")
+            fail(e, "Не удалось нажать «Продлить полис»")
         }
         OsagoProlongationPage()
     }

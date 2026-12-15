@@ -28,7 +28,7 @@ class OsagoCheckPage : BasePage<OsagoCheckPage>("Проверка полиса �
             open(PATH)
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open OSAGO check page: ${e.message}")
+            fail(e, "Не удалось открыть страницу проверки полиса ОСАГО")
         }
         this
     }
@@ -39,7 +39,7 @@ class OsagoCheckPage : BasePage<OsagoCheckPage>("Проверка полиса �
             heading.shouldBe(visible.because("Заголовок «Проверить полис ОСАГО» должен быть виден"))
             policyNumberInput.shouldBe(visible.because("Поле номера полиса должно быть видно"))
         } catch (e: Throwable) {
-            fail(e, "OSAGO check page is not fully loaded: ${e.message}")
+            fail(e, "Страница проверки полиса ОСАГО загрузилась не полностью")
         }
         this
     }

@@ -37,7 +37,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open E-OSAGO landing: ${e.message}")
+            fail(e, "Не удалось открыть страницу Е-ОСАГО")
         }
         this
     }
@@ -51,7 +51,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
 
             prolongButton.shouldBe(visible.because("Кнопка «Продлить» в первом экране должна быть видна"))
         } catch (e: Throwable) {
-            fail(e, "E-OSAGO landing is not fully loaded: ${e.message}")
+            fail(e, "Страница Е-ОСАГО загрузилась не полностью")
         }
         this
     }
@@ -62,7 +62,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
                 .shouldBe(visible.because("Кнопка «Купить» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click «Купить»: ${e.message}")
+            fail(e, "Не удалось нажать «Купить»")
         }
         OsagoCalcPage()
     }
@@ -73,7 +73,7 @@ class EosagoLandingPage : BasePage<EosagoLandingPage>("Лендинг Е-ОСА�
                 .shouldBe(visible.because("Кнопка «Продлить» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click «Продлить»: ${e.message}")
+            fail(e, "Не удалось нажать «Продлить»")
         }
         OsagoProlongationPage()
     }

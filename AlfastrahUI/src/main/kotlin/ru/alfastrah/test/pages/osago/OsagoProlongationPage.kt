@@ -31,7 +31,7 @@ class OsagoProlongationPage : BasePage<OsagoProlongationPage>("Продлени�
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open OSAGO prolongation: ${e.message}")
+            fail(e, "Не удалось открыть страницу продления ОСАГО")
         }
         this
     }
@@ -45,7 +45,7 @@ class OsagoProlongationPage : BasePage<OsagoProlongationPage>("Продлени�
 
                 policyNumberInput.shouldBe(visible.because("Поле номера действующего полиса должно быть видно"))
             } catch (e: Throwable) {
-                fail(e, "OSAGO prolongation page is not fully loaded: ${e.message}")
+                fail(e, "Страница продления ОСАГО загрузилась не полностью")
             }
             this
         }

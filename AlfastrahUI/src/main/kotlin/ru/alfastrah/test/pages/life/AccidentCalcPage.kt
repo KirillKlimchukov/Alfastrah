@@ -60,7 +60,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
                 Logger.info("Открыта страница: ${url()}")
             } catch (e: Throwable) {
-                fail(e, "Couldn't open accident calculator: ${e.message}")
+                fail(e, "Не удалось открыть калькулятор страхования от несчастного случая")
             }
             this
         }
@@ -80,7 +80,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
                 calculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
             } catch (e: Throwable) {
-                fail(e, "Accident calculator is not fully loaded: ${e.message}")
+                fail(e, "Калькулятор страхования от несчастного случая загрузился не полностью")
             }
             this
         }
@@ -94,7 +94,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
             sumInput.shouldHave(attributeMatching("value", ".*\\d.*").because("Сумма $sum должна попасть в поле"))
         } catch (e: Throwable) {
-            fail(e, "Failed to select insured sum: ${e.message}")
+            fail(e, "Не удалось выбрать страховую сумму")
         }
         this
     }
@@ -109,7 +109,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
                 )
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click calculate: ${e.message}")
+            fail(e, "Не удалось нажать «Рассчитать»")
         }
         this
     }
@@ -131,7 +131,7 @@ class AccidentCalcPage : BasePage<AccidentCalcPage>("Калькулятор ст
 
             Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
         } catch (e: Throwable) {
-            fail(e, "Accident policy price is not shown: ${e.message}")
+            fail(e, "Не показана стоимость полиса страхования от несчастного случая")
         }
         this
     }

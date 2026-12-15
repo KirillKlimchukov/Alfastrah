@@ -65,7 +65,9 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
     fun checkThePageIsLoaded(): OsagoDriversPage = allureStep("Проверить, что открыт шаг «Водители»") {
         try {
-            com.codeborne.selenide.Selenide.Wait().until { url()?.contains(STEP_URL_PART) == true }
+            com.codeborne.selenide.Selenide.Wait()
+                .withMessage("Адрес страницы не перешёл на шаг «Водители»")
+                .until { url()?.contains(STEP_URL_PART) == true }
 
             driversHeading.shouldBe(visible.because("Заголовок «Водители» должен быть виден"), MAX_WAIT)
 
@@ -73,7 +75,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
             unlimitedModeButton.shouldBe(visible.because("Переключатель «Неограниченно» должен быть виден"))
         } catch (e: Throwable) {
-            fail(e, "Drivers step is not fully loaded: ${e.message}")
+            fail(e, "Шаг «Водители» загрузился не полностью")
         }
         this
     }
@@ -86,7 +88,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
             driverTitle(1).shouldBe(visible.because("При «1 и более» должен быть блок «Водитель 1»"))
         } catch (e: Throwable) {
-            fail(e, "Failed to select limited drivers mode: ${e.message}")
+            fail(e, "Не удалось выбрать режим «Ограниченный список водителей»")
         }
         this
     }
@@ -105,7 +107,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
                         .because("При «Неограниченно» блоки водителей должны скрываться")
                 )
         } catch (e: Throwable) {
-            fail(e, "Failed to select unlimited drivers mode: ${e.message}")
+            fail(e, "Не удалось выбрать режим «Без ограничений»")
         }
         this
     }
@@ -148,7 +150,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
                 // Валидация и пересчёт КБМ срабатывают при потере фокуса.
                 driverField(n, "DateIssue").pressTab()
             } catch (e: Throwable) {
-                fail(e, "Failed to fill driver $n: ${e.message}")
+                fail(e, "Не удалось ввести данные водителя №$n")
             }
             this
         }
@@ -166,7 +168,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
                             .because("Дата выдачи первого ВУ должна сохраниться")
                     )
             } catch (e: Throwable) {
-                fail(e, "Driver $n data is not as entered: ${e.message}")
+                fail(e, "Данные водителя №$n не совпадают с введёнными")
             }
             this
         }
@@ -179,7 +181,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
 
             Logger.info("Водитель $n: ${badge.text()}")
         } catch (e: Throwable) {
-            fail(e, "KBM is not shown for driver $n: ${e.message}")
+            fail(e, "Не показан КБМ для водителя №$n")
         }
         this
     }
@@ -190,7 +192,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
                 .shouldBe(visible.because("Ссылка «Добавить водителя» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click add driver: ${e.message}")
+            fail(e, "Не удалось нажать «Добавить водителя»")
         }
         this
     }
@@ -199,7 +201,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
         try {
             driverTitle(n).shouldBe(visible.because("Блок «Водитель $n» должен быть виден"))
         } catch (e: Throwable) {
-            fail(e, "Driver block $n is not shown: ${e.message}")
+            fail(e, "Не показан блок водителя №$n")
         }
         this
     }
@@ -210,7 +212,7 @@ class OsagoDriversPage : BasePage<OsagoDriversPage>("ОСАГО: водител�
                 .shouldBe(visible.because("Кнопка «Далее» должна быть видна"), MAX_WAIT)
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click next on drivers step: ${e.message}")
+            fail(e, "Не удалось нажать «Далее» на шаге «Водители»")
         }
         this
     }

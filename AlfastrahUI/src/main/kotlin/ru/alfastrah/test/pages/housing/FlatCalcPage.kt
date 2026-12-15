@@ -56,7 +56,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
             open(PATH)
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open flat calculator: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор страхования квартиры")
         }
         this
     }
@@ -78,7 +78,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
                         .because("Поле «Город / н. п.» должно быть видно")
                 )
         } catch (e: Throwable) {
-            fail(e, "Flat calculator is not fully loaded: ${e.message}")
+            fail(e, "Калькулятор страхования квартиры загрузился не полностью")
         }
         this
     }
@@ -93,7 +93,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
                             .because("Без адреса кнопка «Перейти к оформлению» должна быть неактивна")
                     )
             } catch (e: Throwable) {
-                fail(e, "Checkout button is enabled without address: ${e.message}")
+                fail(e, "Кнопка оформления доступна без ввода адреса")
             }
             this
         }
@@ -117,7 +117,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
                 // (заголовок «Адрес квартиры» на MOBILE скрыт, поэтому снимаем фокус программно)
                 Selenide.executeJavaScript<Any>("document.activeElement && document.activeElement.blur()")
             } catch (e: Throwable) {
-                fail(e, "Failed to fill flat address: ${e.message}")
+                fail(e, "Не удалось ввести адрес квартиры")
             }
             this
         }
@@ -140,7 +140,7 @@ class FlatCalcPage : BasePage<FlatCalcPage>("Калькулятор страхо
 
                 Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
             } catch (e: Throwable) {
-                fail(e, "Flat policy price is not shown: ${e.message}")
+                fail(e, "Не показана стоимость полиса страхования квартиры")
             }
             this
         }

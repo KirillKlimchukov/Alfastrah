@@ -30,7 +30,7 @@ class ProductLandingPage(
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open landing ${landing.title}: ${e.message}")
+            fail(e, "Не удалось открыть страницу продукта «${landing.title}»")
         }
         this
     }
@@ -41,7 +41,7 @@ class ProductLandingPage(
 
             heading.shouldBe(visible.because("Заголовок «${landing.heading}» должен быть виден"))
         } catch (e: Throwable) {
-            fail(e, "Landing ${landing.title} is not fully loaded: ${e.message}")
+            fail(e, "Страница продукта «${landing.title}» загрузилась не полностью")
         }
         this
     }
@@ -53,7 +53,7 @@ class ProductLandingPage(
                 .shouldBe(visible.because("CTA «${landing.ctaText}» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click CTA on landing ${landing.title}: ${e.message}")
+            fail(e, "Не удалось нажать главную кнопку на странице продукта «${landing.title}»")
         }
         ProductCalcPage(landing.target)
     }

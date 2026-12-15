@@ -108,7 +108,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open OSAGO calculator: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор ОСАГО")
         }
         this
     }
@@ -126,7 +126,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                         .because("Поле номера авто должно быть доступно после завершения загрузки формы")
                 )
         } catch (e: Throwable) {
-            fail(e, "OSAGO calculator is not fully loaded: ${e.message}")
+            fail(e, "Калькулятор ОСАГО загрузился не полностью")
         }
         this
     }
@@ -180,7 +180,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                 }
             }
         } catch (e: Throwable) {
-            fail(e, "Calculator steps are not shown: ${e.message}")
+            fail(e, "Не показаны шаги калькулятора ОСАГО")
         }
         this
     }
@@ -215,7 +215,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
 
             anotherFormatCheckbox.shouldBe(exist.because("Чекбокс «Номер другого формата» должен быть на странице"))
         } catch (e: Throwable) {
-            fail(e, "Vehicle form is not fully shown: ${e.message}")
+            fail(e, "Форма данных об автомобиле показана не полностью")
         }
         this
     }
@@ -246,7 +246,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                 "Номер в поле «${plateNumberInput.value}», ожидался ${vehicle.plateNumber}"
             }
         } catch (e: Throwable) {
-            fail(e, "Failed to enter plate number: ${e.message}")
+            fail(e, "Не удалось ввести госномер автомобиля")
         }
         this
     }
@@ -285,7 +285,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
             }
             Logger.info("Поиск авто занял ${Duration.ofNanos(System.nanoTime() - startedAt).toMillis()} мс")
         } catch (e: Throwable) {
-            fail(e, "Vehicle search failed: ${e.message}")
+            fail(e, "Не удалось найти автомобиль по госномеру")
         }
         this
     }
@@ -323,7 +323,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                     Logger.info("Сайт не запросил ФИО страхователя — пропускаем шаг")
                 }
             } catch (e: Throwable) {
-                fail(e, "Failed to fill owner name: ${e.message}")
+                fail(e, "Не удалось ввести ФИО страхователя")
             }
             this
         }
@@ -359,7 +359,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                             .because("Мощность должна быть ${vehicle.enginePowerHpRounded} л.с.")
                     )
             } catch (e: Throwable) {
-                fail(e, "Vehicle data was not autofilled correctly: ${e.message}")
+                fail(e, "Данные автомобиля подставились неверно")
             }
             this
         }
@@ -382,7 +382,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                 )
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click next: ${e.message}")
+            fail(e, "Не удалось нажать «Далее»")
         }
         this
     }
@@ -390,7 +390,9 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
     fun checkDriversStepIsOpened(vehicle: TestVehicle): OsagoCalcPage =
         allureStep("Проверить, что открыт шаг «Водители»") {
             try {
-                com.codeborne.selenide.Selenide.Wait().until { url()?.contains(DRIVERS_STEP_URL_PART) == true }
+                com.codeborne.selenide.Selenide.Wait()
+                    .withMessage("Адрес страницы не перешёл на шаг «Водители»")
+                    .until { url()?.contains(DRIVERS_STEP_URL_PART) == true }
 
                 val carTitle = "${vehicle.brand} ${vehicle.model} ${vehicle.manufactureYear}"
 
@@ -399,7 +401,7 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
                 `$x`("//h4[normalize-space()='$carTitleUpper']")
                     .shouldBe(visible.because("Заголовок шага с авто «$carTitle» должен быть виден"))
             } catch (e: Throwable) {
-                fail(e, "Drivers step is not opened: ${e.message}")
+                fail(e, "Не открылся шаг «Водители»")
             }
             this
         }

@@ -59,7 +59,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open VZR calculator: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор страхования для выезжающих за рубеж")
         }
         this
     }
@@ -76,7 +76,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
             calculateButton.shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна"))
         } catch (e: Throwable) {
-            fail(e, "VZR calculator is not fully loaded: ${e.message}")
+            fail(e, "Калькулятор страхования для выезжающих за рубеж загрузился не полностью")
         }
         this
     }
@@ -88,7 +88,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
                 .shouldBe(visible.because("Быстрый выбор страны «$name» должен быть доступен"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to choose country $name: ${e.message}")
+            fail(e, "Не удалось выбрать страну «$name»")
         }
         this
     }
@@ -108,7 +108,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
                 // На touch-раскладках открывается календарь-попап, перекрывающий кнопку, — закрываем кликом вне его.
                 participantsHeading.click()
             } catch (e: Throwable) {
-                fail(e, "Failed to fill participant birthdate: ${e.message}")
+                fail(e, "Не удалось ввести дату рождения путешественника")
             }
             this
         }
@@ -120,7 +120,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
                 .shouldBe(visible.because("Кнопка «Рассчитать стоимость» должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click calculate: ${e.message}")
+            fail(e, "Не удалось нажать «Рассчитать»")
         }
         this
     }
@@ -143,7 +143,7 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
                 Logger.info("Программ со стоимостью: ${programCardsWithPrice.size()}")
             } catch (e: Throwable) {
-                fail(e, "VZR calculation result is not shown: ${e.message}")
+                fail(e, "Не показан результат расчёта страхования для выезжающих за рубеж")
             }
             this
         }

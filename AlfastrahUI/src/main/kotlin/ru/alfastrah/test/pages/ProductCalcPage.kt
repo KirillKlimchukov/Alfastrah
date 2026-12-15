@@ -26,7 +26,7 @@ class ProductCalcPage(private val calc: ProductCalc) : BasePage<ProductCalcPage>
             open(calc.path)
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open calculator ${calc.title}: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор «${calc.title}»")
         }
         this
     }
@@ -37,7 +37,7 @@ class ProductCalcPage(private val calc: ProductCalc) : BasePage<ProductCalcPage>
             notFoundMarker.shouldNotBe(visible.because("Страница калькулятора не должна быть 404"))
             heading.shouldBe(visible.because("Заголовок «${calc.heading}» должен быть виден"))
         } catch (e: Throwable) {
-            fail(e, "Calculator ${calc.title} is not fully loaded: ${e.message}")
+            fail(e, "Калькулятор «${calc.title}» загрузился не полностью")
         }
         this
     }

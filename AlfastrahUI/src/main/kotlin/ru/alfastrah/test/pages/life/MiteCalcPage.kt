@@ -66,7 +66,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open mite calculator: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор страхования от клеща")
         }
         this
     }
@@ -84,7 +84,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
                 calculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
             } catch (e: Throwable) {
-                fail(e, "Mite calculator is not fully loaded: ${e.message}")
+                fail(e, "Калькулятор страхования от клеща загрузился не полностью")
             }
             this
         }
@@ -107,7 +107,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
             cityInput.shouldHave(cssClass("is-valid").because("Город «$city» должен быть принят полем"))
         } catch (e: Throwable) {
-            fail(e, "Failed to fill city: ${e.message}")
+            fail(e, "Не удалось ввести город")
         }
         this
     }
@@ -119,7 +119,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
                 .shouldBe(visible.because("Поле числа взрослых должно быть видно"))
                 .setValue(count.toString())
         } catch (e: Throwable) {
-            fail(e, "Failed to fill adults count: ${e.message}")
+            fail(e, "Не удалось указать количество взрослых")
         }
         this
     }
@@ -131,7 +131,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
                 .shouldBe(visible.because("Поле числа детей должно быть видно"))
                 .setValue(count.toString())
         } catch (e: Throwable) {
-            fail(e, "Failed to fill children count: ${e.message}")
+            fail(e, "Не удалось указать количество детей")
         }
         this
     }
@@ -146,7 +146,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
                 )
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click calculate: ${e.message}")
+            fail(e, "Не удалось нажать «Рассчитать»")
         }
         this
     }
@@ -169,7 +169,7 @@ class MiteCalcPage : BasePage<MiteCalcPage>("Калькулятор страхо
 
                 Logger.info("Программа: ${programRowWithPrice.text().replace(Regex("\\s+"), " ")}")
             } catch (e: Throwable) {
-                fail(e, "Mite calculation result is not shown: ${e.message}")
+                fail(e, "Не показан результат расчёта страхования от клеща")
             }
             this
         }

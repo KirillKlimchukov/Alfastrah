@@ -127,7 +127,7 @@ class MainPage(
                     .shouldBe(visible.because("Карточка «${calc.title}» должна быть видна"))
                     .click()
             } catch (e: Throwable) {
-                fail(e, "Failed to open ${calc.title} from main page card: ${e.message}")
+                fail(e, "Не удалось открыть «${calc.title}» с карточки на главной странице")
             }
             ProductCalcPage(calc)
         }
@@ -146,7 +146,7 @@ class MainPage(
                     .shouldBe(visible.because("В меню должна быть ссылка на калькулятор «${calc.title}»"))
                     .click()
             } catch (e: Throwable) {
-                fail(e, "Failed to open ${calc.title} from menu: ${e.message}")
+                fail(e, "Не удалось открыть «${calc.title}» из меню сайта")
             }
             ProductCalcPage(calc)
         }
@@ -163,7 +163,7 @@ class MainPage(
                     .scrollIntoView(instant().block(center))
                     .click()
             } catch (e: Throwable) {
-                fail(e, "Failed to open ${calc.title} from footer: ${e.message}")
+                fail(e, "Не удалось открыть «${calc.title}» из футера сайта")
             }
             ProductCalcPage(calc)
         }
@@ -175,7 +175,7 @@ class MainPage(
                 .shouldBe(visible.because("Карточка ОСАГО должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to open OSAGO from main page card: ${e.message}")
+            fail(e, "Не удалось открыть ОСАГО с карточки на главной странице")
         }
         OsagoCalcPage()
     }
@@ -193,7 +193,7 @@ class MainPage(
                 .shouldBe(visible.because("В меню «Автомобили» должен быть пункт «Калькулятор ОСАГО»"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to open OSAGO calc from menu: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор ОСАГО из меню сайта")
         }
         OsagoCalcPage()
     }
@@ -206,7 +206,7 @@ class MainPage(
                 .shouldBe(visible.because("Ссылка «Калькулятор ОСАГО» в футере должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to open OSAGO calc from footer: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор ОСАГО из футера сайта")
         }
         OsagoCalcPage()
     }
@@ -219,7 +219,7 @@ class MainPage(
                 .shouldBe(visible.because("Ссылка «Проверить ОСАГО» в футере должна быть видна"))
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to open OSAGO check from footer: ${e.message}")
+            fail(e, "Не удалось открыть проверку полиса ОСАГО из футера сайта")
         }
         OsagoCheckPage()
     }
@@ -230,7 +230,7 @@ class MainPage(
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open main page: ${e.message}")
+            fail(e, "Не удалось открыть главную страницу")
         }
         this
     }
@@ -240,7 +240,7 @@ class MainPage(
             check(url()?.contains("alfastrah.ru") == true) { "Открылся не alfastrah.ru: ${url()}" }
             headerLink.shouldBe(visible.because("В шапке сайта должна быть видна ссылка"))
         } catch (e: Throwable) {
-            fail(e, "Main page is not fully loaded: ${e.message}")
+            fail(e, "Главная страница загрузилась не полностью")
         }
         this
     }

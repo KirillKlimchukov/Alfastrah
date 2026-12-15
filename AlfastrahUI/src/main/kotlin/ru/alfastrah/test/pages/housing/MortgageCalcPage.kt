@@ -80,7 +80,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
-            fail(e, "Couldn't open mortgage calculator: ${e.message}")
+            fail(e, "Не удалось открыть калькулятор страхования ипотеки")
         }
         this
     }
@@ -100,7 +100,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
                 calculateButton.shouldBe(visible.because("Кнопка «Рассчитать» должна быть видна"))
             } catch (e: Throwable) {
-                fail(e, "Mortgage calculator is not fully loaded: ${e.message}")
+                fail(e, "Калькулятор страхования ипотеки загрузился не полностью")
             }
             this
         }
@@ -118,7 +118,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                     .shouldBe(visible.because("Поле даты кредитного договора должно быть видно"))
                     .setValue(creditDocDate)
             } catch (e: Throwable) {
-                fail(e, "Failed to fill loan data: ${e.message}")
+                fail(e, "Не удалось ввести данные кредита")
             }
             this
         }
@@ -136,7 +136,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                     .shouldBe(visible.because("Поле года постройки должно быть видно"))
                     .setValue(buildYear.toString())
             } catch (e: Throwable) {
-                fail(e, "Failed to fill property data: ${e.message}")
+                fail(e, "Не удалось ввести данные объекта недвижимости")
             }
             this
         }
@@ -166,7 +166,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                     .scrollIntoView(instant().block(center))
                     .click()
             } catch (e: Throwable) {
-                fail(e, "Failed to fill borrower data: ${e.message}")
+                fail(e, "Не удалось ввести данные заёмщика")
             }
             this
         }
@@ -181,7 +181,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
                 )
                 .click()
         } catch (e: Throwable) {
-            fail(e, "Failed to click calculate: ${e.message}")
+            fail(e, "Не удалось нажать «Рассчитать»")
         }
         this
     }
@@ -199,7 +199,7 @@ class MortgageCalcPage : BasePage<MortgageCalcPage>("Калькулятор ст
 
             Logger.info("Стоимость полиса: ${policyPriceBlock.text().replace(Regex("\\s+"), " ")}")
         } catch (e: Throwable) {
-            fail(e, "Mortgage policy price is not shown: ${e.message}")
+            fail(e, "Не показана стоимость полиса страхования ипотеки")
         }
         this
     }
