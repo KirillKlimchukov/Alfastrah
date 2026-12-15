@@ -1,0 +1,278 @@
+{
+  "site": "https://www.alfastrah.ru",
+  "updated": "2026-12-15",
+  "statuses": {
+    "done":    "Расчёт проходим до результата (стоимость, список программ, следующий шаг)",
+    "smoke":   "Страница открывается и выглядит рабочей; шаги расчёта не проходим",
+    "planned": "Запланировано, ещё не автоматизировано",
+    "skip":    "Не автоматизируем (нет онлайн-расчёта или нужны согласования)"
+  },
+  "tree": {
+    "title": "Главная страница",
+    "path": "/",
+    "status": "done",
+    "devices": "ПК · планшет · телефон",
+    "note": "Отсюда ведут входы в продукты: карточки «Мои полисы», меню (только ПК) и футер (ПК и планшет).",
+    "children": [
+      {
+        "title": "Автомобили",
+        "children": [
+          {
+            "title": "ОСАГО",
+            "children": [
+              {
+                "title": "Лендинг ОСАГО",
+                "path": "/individuals/auto/osago/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон",
+                "note": "Кнопки «купить онлайн» и «рассчитать страховку» ведут в калькулятор, «продлить полис» — на продление."
+              },
+              {
+                "title": "Лендинг Е-ОСАГО",
+                "path": "/individuals/auto/eosago/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон",
+                "note": "Кнопка «Купить» ведёт в калькулятор, «Продлить» — на продление."
+              },
+              {
+                "title": "Калькулятор ОСАГО, шаг 1 «Данные ТС»",
+                "path": "/individuals/auto/eosago/calc/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон (ввод госномера — пока только ПК)",
+                "note": "Входы: карточка на главной, меню, футер, оба лендинга, прямая ссылка.",
+                "children": [
+                  {
+                    "title": "Шаг 2 «Водители»",
+                    "path": "/individuals/auto/eosago/calc/mod/",
+                    "status": "done",
+                    "devices": "ПК",
+                    "note": "Госномер → автозаполнение данных авто → КБМ, добавление водителя, «Неограниченно».",
+                    "children": [
+                      {
+                        "title": "Шаги 3–5: страхователь → оплата",
+                        "status": "planned",
+                        "note": "Этап «до оплаты». Нужно согласовать, как доходить до оплаты без реальных списаний."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Продление ОСАГО",
+                "path": "/individuals/auto/osago/prolongation/",
+                "status": "smoke",
+                "devices": "ПК · планшет · телефон",
+                "note": "Страница и поле номера полиса открываются. Расчёт пролонгации — в плане (из ЛК, из калькулятора, по ссылке из письма).",
+                "children": [
+                  {
+                    "title": "Расчёт пролонгации (ЛК, калькулятор, ссылка из письма)",
+                    "status": "planned"
+                  }
+                ]
+              },
+              {
+                "title": "Проверка полиса ОСАГО",
+                "path": "/individuals/auto/osago/proverit-osago-onlayn/",
+                "status": "smoke",
+                "devices": "ПК · планшет",
+                "note": "Вход из футера главной."
+              }
+            ]
+          },
+          {
+            "title": "КАСКО",
+            "children": [
+              {
+                "title": "Лендинг КАСКО",
+                "path": "/individuals/auto/kasko/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон",
+                "note": "Кнопка «Рассчитать стоимость» ведёт в калькулятор."
+              },
+              {
+                "title": "Калькулятор КАСКО",
+                "path": "/individuals/auto/kasko/calc/",
+                "status": "smoke",
+                "devices": "ПК · телефон",
+                "note": "Входы: карточка, меню, футер, лендинг. Расчёт требует VIN, ПТС и данных собственника — ждём тестовые данные.",
+                "children": [
+                  {
+                    "title": "Расчёт КАСКО",
+                    "status": "planned"
+                  }
+                ]
+              },
+              {
+                "title": "Продление КАСКО, рейтинг",
+                "path": "/individuals/auto/kasko/prolongation/order/",
+                "status": "planned",
+                "note": "Также /individuals/auto/kasko/rating/."
+              }
+            ]
+          },
+          {
+            "title": "Зелёная карта",
+            "path": "/individuals/auto/blue-card/",
+            "status": "planned"
+          }
+        ]
+      },
+      {
+        "title": "Жильё",
+        "children": [
+          {
+            "title": "Квартира",
+            "path": "/individuals/housing/flat/calculator/",
+            "status": "done",
+            "devices": "ПК · планшет · телефон",
+            "note": "Адрес из подсказок → «Стоимость полиса». Входы: карточка, меню. «Оформить» не нажимаем."
+          },
+          {
+            "title": "Дом и дача",
+            "path": "/individuals/housing/house/calc/",
+            "status": "skip",
+            "devices": "ПК · телефон",
+            "note": "Это форма заявки, а не калькулятор: расчёта цены нет, нужны персональные данные. Проверяем только, что страница открывается."
+          },
+          {
+            "title": "Ипотека",
+            "children": [
+              {
+                "title": "Лендинг ипотеки",
+                "path": "/individuals/housing/mortgage/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон",
+                "note": "Кнопка «Рассчитать» ведёт в калькулятор."
+              },
+              {
+                "title": "Калькулятор ипотеки, шаг 1",
+                "path": "/individuals/housing/mortgage/calc/",
+                "status": "done",
+                "devices": "ПК · планшет · телефон",
+                "note": "Кредит, объект, заёмщик → «Стоимость полиса». Входы: карточка, меню, футер, лендинг.",
+                "children": [
+                  {
+                    "title": "Шаги 2–4 и оформление",
+                    "status": "planned"
+                  }
+                ]
+              },
+              {
+                "title": "Продление ипотеки",
+                "path": "/individuals/housing/mortgage/prolong/calc/",
+                "status": "planned"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Путешествия",
+        "children": [
+          {
+            "title": "Лендинг «Путешествия»",
+            "path": "/individuals/travel/",
+            "status": "done",
+            "devices": "ПК · планшет · телефон",
+            "note": "Кнопка «Рассчитать» ведёт в калькулятор перелётов."
+          },
+          {
+            "title": "Выезд за рубеж (ВЗР)",
+            "path": "/individuals/travel/vzr/calculator/",
+            "status": "done",
+            "devices": "ПК · планшет · телефон",
+            "note": "Страна, даты, дата рождения → список программ со стоимостью. Вход: футер. Оформление не затрагиваем."
+          },
+          {
+            "title": "Перелёты",
+            "path": "/individuals/travel/passengers/calc/",
+            "status": "smoke",
+            "devices": "ПК · телефон",
+            "note": "Входы: меню, футер, лендинг «Путешествия»."
+          },
+          {
+            "title": "Страховка от невыезда",
+            "path": "/individuals/travel/strahovka-ot-nevyezda/",
+            "status": "planned",
+            "note": "Лендинг без калькулятора по ссылке."
+          }
+        ]
+      },
+      {
+        "title": "Здоровье и жизнь",
+        "children": [
+          {
+            "title": "Клещ",
+            "path": "/individuals/life/mite/calc/",
+            "status": "done",
+            "devices": "ПК · планшет · телефон",
+            "note": "Город → взрослые → «Рассчитать» → программа «АльфаКлещ» с ценой. «Выбрать» не нажимаем."
+          },
+          {
+            "title": "Несчастный случай",
+            "path": "/individuals/life/protection-family/calc/",
+            "status": "done",
+            "devices": "ПК · планшет · телефон",
+            "note": "Страховая сумма → «Рассчитать» → «Стоимость полиса». «Оформить полис» не нажимаем."
+          },
+          {
+            "title": "ДМС",
+            "path": "/individuals/life/dms-online/calc/",
+            "status": "smoke",
+            "devices": "ПК · телефон"
+          },
+          {
+            "title": "Онкология",
+            "path": "/individuals/life/antionko/calc/",
+            "status": "smoke",
+            "devices": "ПК · телефон"
+          },
+          {
+            "title": "Спорт и туризм",
+            "path": "/individuals/life/sport-tourism/calc/",
+            "status": "smoke",
+            "devices": "ПК · телефон"
+          },
+          {
+            "title": "Найдены, не начаты",
+            "status": "planned",
+            "note": "/individuals/life/alfa-drive/calc/, /individuals/life/virus-protection/calc/, /individuals/life/antionko/prolong/calc/, property/prolong/calc/."
+          }
+        ]
+      },
+      {
+        "title": "Запланировано: новые входы и проверки",
+        "children": [
+          {
+            "title": "Домен alfastrakh.ru",
+            "path": "alfastrakh.ru",
+            "status": "planned",
+            "note": "Открывается ли, куда ведёт, сохраняются ли путь и параметры."
+          },
+          {
+            "title": "Входы из рекламы, поиска (Google, Яндекс) и с лендингов",
+            "status": "planned"
+          },
+          {
+            "title": "Личный кабинет и авторизованный пользователь",
+            "status": "planned",
+            "note": "Предзаполнение пролонгации, расчёты с авторизацией и без."
+          },
+          {
+            "title": "Оплата, список банков СБП, загрузка договора в Юникус",
+            "status": "planned"
+          },
+          {
+            "title": "Страница загрузки полисов",
+            "status": "planned",
+            "note": "Скорость и полнота."
+          },
+          {
+            "title": "Мини-калькуляторы",
+            "status": "planned"
+          }
+        ]
+      }
+    ]
+  }
+}
