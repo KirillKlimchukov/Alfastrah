@@ -83,6 +83,8 @@ class SelenideInitializer(
             selenoidOptions.apply {
                 put("enableVNC", true)
                 put("enableVideo", true)
+                // Экран Selenoid по умолчанию меньше окна браузера: видео обрезается, низа страницы (футера) не видно.
+                put("screenResolution", testData.device.screenResolution)
                 put("name", testInfo.displayName)
                 put("sessionTimeout", "3m")
             }

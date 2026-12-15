@@ -12,11 +12,20 @@ enum class Device(
     // Имя устройства из каталога Chrome DevTools; null — обычное десктопное окно без эмуляции.
     val emulatedDeviceName: String?
 ) {
-    DESKTOP(1440, 900, null),
+    // Высота увеличена (было 900), чтобы в видео Selenoid помещалось больше страницы, в том числе футер.
+    DESKTOP(1440, 1200, null),
     TABLET(820, 1180, null),
     MOBILE(390, 844, "iPhone 12 Pro");
 
     val browserSize: String get() = "${width}x$height"
+
+    /**
+     * Разрешение виртуального экрана Selenoid (`screenResolution`). Для десктопа равно окну браузера —
+     * иначе окно не занимает весь кадр видео. Chrome не открывается уже ~500px, поэтому для планшета/телефона
+     * экран не меньше 1280x1024 (эмуляция сама задаёт метрики страницы).
+     */
+    val screenResolution: String
+        get() = if (isMobileLayout) "${maxOf(width, 1280)}x${maxOf(height, 1024)}x24" else "${width}x${height}x24"
 
     val isMobileLayout: Boolean get() = this != DESKTOP
 
