@@ -27,6 +27,9 @@
         <!-- Заголовок для прохода через куратор (CDP Network.setExtraHTTPHeaders); пустое имя отключает -->
         <test.curatorHeaderName>x-clientwaytesting</test.curatorHeaderName>
         <test.curatorHeaderValue>selenoid</test.curatorHeaderValue>
+
+        <!-- Что запускает exec:java; другой репортер: -Dexec.mainClass=... -->
+        <exec.mainClass>ru.alfastrah.test.reporting.AmisReporter</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -189,7 +192,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
                 <configuration>
-                    <mainClass>ru.alfastrah.test.reporting.AmisReporter</mainClass>
+                    <mainClass>${exec.mainClass}</mainClass>
                 </configuration>
             </plugin>
 

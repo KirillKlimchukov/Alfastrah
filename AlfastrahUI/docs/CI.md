@@ -24,6 +24,8 @@
 5. `Report to AMIS` (в `finally`): отправка агрегата по сборке и по каждому тесту в AMIS API
    через `mvn exec:java` (Kotlin, `AmisReporter`) + аннотация при падении. См. [AMIS.md](AMIS.md).
    Ошибка отправки сборку не роняет.
+6. `Notify Mattermost` (в `finally`): сообщение в канал при неуспешной сборке. **Выключена по умолчанию** — включается
+   параметром `NOTIFY_MATTERMOST`. Пока результаты идут только в AMIS/Grafana. См. [MATTERMOST.md](MATTERMOST.md).
 
 ## Что нужно на том же хосте, где стоит Jenkins
 

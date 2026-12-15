@@ -42,7 +42,9 @@ node {
                     string(name: 'AMIS_ENDPOINT', defaultValue: 'http://amis-api.vesta.ru/api/v1',
                             description: 'База AMIS API для отправки результатов. Пусто — не отправлять. ' +
                                     'По HTTPS сервер отдаёт самоподписанный сертификат (K8s ingress), ' +
-                                    'поэтому из JVM используем HTTP. Для отладки: .../api/v1/test (тестовая БД)')
+                                    'поэтому из JVM используем HTTP. Для отладки: .../api/v1/test (тестовая БД)'),
+                    booleanParam(name: 'NOTIFY_MATTERMOST', defaultValue: false,
+                            description: 'Слать сообщение о падениях в Mattermost. Пока выключено: результаты идут только в AMIS/Grafana. См. docs/MATTERMOST.md')
             ])
     ])
 
@@ -106,6 +108,23 @@ node {
                 }
             } else {
                 echo 'AMIS: endpoint не задан — отправка отключена'
+            }
+        }
+        if (params.NOTIFY_MATTERMOST) stage('Notify Mattermost') {
+            try {
+                // Адрес webhook — секрет, поэтому лежит в Jenkins Credentials и передаётся через окружение
+                withCredentials([string(credentialsId: 'mattermost-ui-webhook', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                    sh "'${mvnHome}/bin/mvn' -B -ntp -f AlfaSiteUI exec:java " +
+                            "-Dexec.mainClass=ru.alfastrah.test.reporting.MattermostNotifier " +
+                            "-Dmattermost.device=${device} " +
+                            "-Dmattermost.buildResult=${currentBuild.currentResult} " +
+                            "-Dmattermost.buildUrl=${env.BUILD_URL} " +
+                            "-Dmattermost.allureUrl=${env.BUILD_URL}allure/ " +
+                            "-Dmattermost.allureReportDir=${env.WORKSPACE}/allure-report"
+                }
+            } catch (e) {
+                // Уведомление не должно ронять сборку
+                echo "Mattermost: сообщение не отправлено — ${e.message}"
             }
         }
     }
