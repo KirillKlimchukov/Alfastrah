@@ -11,7 +11,8 @@
 | ОСАГО: продление, проверка полиса | `/individuals/auto/osago/prolongation/`, `.../proverit-osago-onlayn/` | ✅ страницы открываются |
 | ОСАГО: госномер → автозаполнение → шаг «Водители» | `/individuals/auto/eosago/calc/mod/` | ✅ `OsagoCalcJourneyTest` (DESKTOP) |
 | ОСАГО: шаг «Водители» — КБМ, добавление водителя, «Неограниченно» | `/individuals/auto/eosago/calc/mod/` | ✅ `OsagoDriversJourneyTest` (DESKTOP) |
-| ОСАГО: шаги 3–5 (страхователь → оплата), цена | — | ⬜ |
+| ОСАГО: шаг 3 «Страхователь» до кнопки «Рассчитать ОСАГО» | `/individuals/auto/eosago/calc/pers/` | ✅ `OsagoInsurerJourneyTest` (DESKTOP); кнопка не нажимается — расчёт требует SMS |
+| ОСАГО: цена и шаги 4–5 (документы ТС → оплата) | — | ⬜ |
 | КАСКО: калькулятор | `/individuals/auto/kasko/calc/` | 🔶 |
 | КАСКО: лендинг, продление, рейтинг | `/individuals/auto/kasko/`, `.../prolongation/order/`, `.../rating/` | ⬜ |
 | Зелёная карта | `/individuals/auto/blue-card/` | ⬜ |
@@ -43,6 +44,12 @@
 | Несчастный случай | `/individuals/life/protection-family/calc/` | ✅ сумма 300 000 → «Рассчитать» → «Стоимость полиса N ₽ / год», `AccidentCalcJourneyTest` (DESKTOP/TABLET/MOBILE); «Оформить полис» не нажимается |
 | Спорт и туризм | `/individuals/life/sport-tourism/calc/` | 🔶 |
 | Также найдены, не начаты | `life/alfa-drive/calc/`, `life/virus-protection/calc/`, `life/antionko/prolong/calc/`, `property/prolong/calc/` | ⬜ |
+
+## Домен alfastrakh.ru
+
+Работает наравне с `alfastrah.ru` и ведёт на тот же сайт; проверяем только доступность (`AlternativeDomainTest`, DESKTOP):
+расчёт ОСАГО до шага «Водители» и расчёт ВЗР до программ с ценой. Куратор пропускает этот домен с тем же заголовком
+`x-clientwaytesting`. Остальные пути на нём не дублируются.
 
 ## Как это покрыто
 

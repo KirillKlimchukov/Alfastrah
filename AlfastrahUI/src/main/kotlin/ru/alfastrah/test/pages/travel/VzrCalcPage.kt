@@ -53,9 +53,10 @@ class VzrCalcPage : BasePage<VzrCalcPage>("Калькулятор ВЗР") {
 
     private val programCardsWithPrice = `$$x`("//li[@data-type='program'][contains(., '₽')]")
 
-    fun openPage(): VzrCalcPage = allureStep("Открыть калькулятор ВЗР по прямой ссылке") {
+    fun openPage(siteUrl: String = ""): VzrCalcPage = allureStep("Открыть калькулятор ВЗР по прямой ссылке $siteUrl") {
         try {
-            open(PATH)
+            // Пустой siteUrl — основной домен (Configuration.baseUrl).
+            open(siteUrl + PATH)
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {

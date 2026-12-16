@@ -1,9 +1,11 @@
 package ru.alfastrah.test.enums
 
 enum class Environment(
-    val baseUrl: String
+    val baseUrl: String,
+    // Второй домен того же сайта: работает одновременно с основным, проверяем его доступность.
+    val alternativeUrl: String
 ) {
-    PROD("https://www.alfastrah.ru");
+    PROD("https://www.alfastrah.ru", "https://www.alfastrakh.ru");
 
     companion object {
         // Читается напрямую из system property (-Dtest.env=...), по аналогии с test.isRemote в TestData.

@@ -12,8 +12,8 @@ OUT = HERE.parent
 data = json.loads((HERE / 'routes.json').read_text(encoding='utf-8'))
 SITE = data['site']
 STATUSES = data['statuses']
-LABEL = {'done': 'Расчёт проходим', 'smoke': 'Страница открывается', 'planned': 'В плане', 'skip': 'Не автоматизируем'}
-MARK = {'done': '✅', 'smoke': '🔶', 'planned': '⬜', 'skip': '⛔'}
+LABEL = {'done': 'Расчёт проходим', 'smoke': 'Страница открывается', 'planned': 'В плане', 'skip': 'Не автоматизируем', 'check': 'Тест не проходит'}
+MARK = {'done': '✅', 'smoke': '🔶', 'planned': '⬜', 'skip': '⛔', 'check': '❗'}
 
 
 def walk(node):
@@ -41,6 +41,8 @@ def html_node(n, depth=0):
         head += f'<span class="chip {status}">{MARK[status]} {LABEL[status]}</span>'
     if n.get('path'):
         head += f'<a class="path" href="{escape(href(n["path"]))}" target="_blank" rel="noopener">{escape(n["path"])}</a>'
+    elif n.get('prefix'):
+        head += f'<span class="path">{escape(n["prefix"])}</span>'
     meta = ''
     if n.get('devices'):
         meta += f'<div class="meta"><b>Устройства:</b> {escape(n["devices"])}</div>'
@@ -84,10 +86,12 @@ summary{{cursor:pointer;list-style-position:inside}} summary:hover{{background:#
 .chip.smoke{{background:#fff4e0;border-color:#f0b95c;color:#7a4a00}}
 .chip.planned{{background:#eef1f7;border-color:#aab3c5;color:#3b4254}}
 .chip.skip{{background:#fdeaea;border-color:#e59a9a;color:#7a1f1f}}
+.chip.check{{background:#fdeaea;border-color:#c00000;color:#7a1f1f}}
 .hidden{{display:none}}
 .add{{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:#fafbfd}}
 .add ol{{margin:6px 0 0;padding-left:20px}}
-@media print{{.bar{{display:none}} details>*{{display:block}} body{{padding:0}}}}
+@page{{size:A4;margin:12mm}}
+@media print{{*{{-webkit-print-color-adjust:exact;print-color-adjust:exact}} li.leaf{{break-inside:avoid}} .bar{{display:none}} details>*{{display:block}} body{{padding:0}}}}
 </style></head><body>
 <h1>Маршруты автотестов по alfastrah.ru</h1>
 <p class="sub">Как тесты ходят по сайту: от главной страницы к продуктам и шагам расчёта. Обновлено {escape(data["updated"])}.
@@ -137,6 +141,8 @@ def md_node(n, depth=0):
     line = '  ' * depth + '- ' + (f'{MARK[n["status"]]} ' if n.get('status') else '') + f'**{n["title"]}**'
     if n.get('path'):
         line += f' — `{n["path"]}`'
+    elif n.get('prefix'):
+        line += f' — `{n["prefix"]}`'
     if n.get('devices'):
         line += f' · _{n["devices"]}_'
     lines = [line]

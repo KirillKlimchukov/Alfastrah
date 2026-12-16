@@ -1,11 +1,11 @@
 {
   "site": "https://www.alfastrah.ru",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "statuses": {
-    "done":    "Расчёт проходим до результата (стоимость, список программ, следующий шаг)",
-    "smoke":   "Страница открывается и выглядит рабочей; шаги расчёта не проходим",
+    "done": "Расчёт проходим до результата (стоимость, список программ, следующий шаг)",
+    "smoke": "Страница открывается и выглядит рабочей; шаги расчёта не проходим",
     "planned": "Запланировано, ещё не автоматизировано",
-    "skip":    "Не автоматизируем (нет онлайн-расчёта или нужны согласования)"
+    "skip": "Не автоматизируем (нет онлайн-расчёта или нужны согласования)"
   },
   "tree": {
     "title": "Главная страница",
@@ -49,9 +49,18 @@
                     "note": "Госномер → автозаполнение данных авто → КБМ, добавление водителя, «Неограниченно».",
                     "children": [
                       {
-                        "title": "Шаги 3–5: страхователь → оплата",
-                        "status": "planned",
-                        "note": "Этап «до оплаты». Нужно согласовать, как доходить до оплаты без реальных списаний."
+                        "title": "Шаг 3 «Страхователь»",
+                        "path": "/individuals/auto/eosago/calc/pers/",
+                        "status": "done",
+                        "devices": "ПК",
+                        "note": "Автозаполнение, контакты (вымышленные), согласие на ПД → доступна кнопка «Рассчитать ОСАГО». Кнопку не нажимаем: нужна SMS.",
+                        "children": [
+                          {
+                            "title": "Цена и шаги до оплаты",
+                            "status": "planned",
+                            "note": "Нужно согласовать подтверждение по SMS и проход до оплаты без реальных списаний."
+                          }
+                        ]
                       }
                     ]
                   }
@@ -77,7 +86,8 @@
                 "devices": "ПК · планшет",
                 "note": "Вход из футера главной."
               }
-            ]
+            ],
+            "prefix": "/individuals/auto/{osago,eosago}/"
           },
           {
             "title": "КАСКО",
@@ -108,14 +118,16 @@
                 "status": "planned",
                 "note": "Также /individuals/auto/kasko/rating/."
               }
-            ]
+            ],
+            "prefix": "/individuals/auto/kasko/"
           },
           {
             "title": "Зелёная карта",
             "path": "/individuals/auto/blue-card/",
             "status": "planned"
           }
-        ]
+        ],
+        "prefix": "/individuals/auto/"
       },
       {
         "title": "Жильё",
@@ -162,9 +174,11 @@
                 "path": "/individuals/housing/mortgage/prolong/calc/",
                 "status": "planned"
               }
-            ]
+            ],
+            "prefix": "/individuals/housing/mortgage/"
           }
-        ]
+        ],
+        "prefix": "/individuals/housing/"
       },
       {
         "title": "Путешествия",
@@ -196,7 +210,8 @@
             "status": "planned",
             "note": "Лендинг без калькулятора по ссылке."
           }
-        ]
+        ],
+        "prefix": "/individuals/travel/"
       },
       {
         "title": "Здоровье и жизнь",
@@ -238,17 +253,32 @@
             "status": "planned",
             "note": "/individuals/life/alfa-drive/calc/, /individuals/life/virus-protection/calc/, /individuals/life/antionko/prolong/calc/, property/prolong/calc/."
           }
+        ],
+        "prefix": "/individuals/life/"
+      },
+      {
+        "title": "Домен alfastrakh.ru",
+        "path": "alfastrakh.ru",
+        "status": "done",
+        "note": "Второй домен того же сайта. Проверяем доступность двумя главными расчётами, остальные пути не дублируем.",
+        "children": [
+          {
+            "title": "Расчёт ОСАГО: госномер → шаг «Водители»",
+            "path": "alfastrakh.ru/individuals/auto/eosago/calc/",
+            "status": "done",
+            "devices": "ПК"
+          },
+          {
+            "title": "Расчёт ВЗР: программы с ценой",
+            "path": "alfastrakh.ru/individuals/travel/vzr/calculator/",
+            "status": "done",
+            "devices": "ПК"
+          }
         ]
       },
       {
         "title": "Запланировано: новые входы и проверки",
         "children": [
-          {
-            "title": "Домен alfastrakh.ru",
-            "path": "alfastrakh.ru",
-            "status": "planned",
-            "note": "Открывается ли, куда ведёт, сохраняются ли путь и параметры."
-          },
           {
             "title": "Входы из рекламы, поиска (Google, Яндекс) и с лендингов",
             "status": "planned"

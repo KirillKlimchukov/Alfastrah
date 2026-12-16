@@ -102,9 +102,10 @@ class OsagoCalcPage : BasePage<OsagoCalcPage>("Калькулятор ОСАГО
             .filterBy(visible)
             .first()
 
-    fun openPage(): OsagoCalcPage = allureStep("Открыть калькулятор ОСАГО по прямой ссылке") {
+    fun openPage(siteUrl: String = ""): OsagoCalcPage = allureStep("Открыть калькулятор ОСАГО по прямой ссылке $siteUrl") {
         try {
-            open(PATH)
+            // Пустой siteUrl — основной домен (Configuration.baseUrl).
+            open(siteUrl + PATH)
 
             Logger.info("Открыта страница: ${url()}")
         } catch (e: Throwable) {
