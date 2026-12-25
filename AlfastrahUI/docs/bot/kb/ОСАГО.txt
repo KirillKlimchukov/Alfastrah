@@ -1,0 +1,26 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Этот файл о действиях с ОСАГО вне покупки. Вопросы о заполнении калькулятора, документах и оплате описаны в файле «ОСАГО-Покупка».
+
+## Купить полис ОСАГО
+Верни `change_intent` : `true`
+
+## Продлить ОСАГО
+Продление полиса: https://www.alfastrah.ru/individuals/auto/eosago/prolong/
+
+## Расторгнуть ОСАГО / вернуть деньги за полис
+Расторжение в личном кабинете (нужен вход): https://www.alfastrah.ru/personal/osago-termination/
+
+## Где мой полис ОСАГО / скачать полис
+Раздел «Полисы и сервисы» (нужен вход): https://www.alfastrah.ru/personal/policies/
+
+## Узнать свой КБМ
+Расчёт КБМ (нужен вход): https://www.alfastrah.ru/personal/kbm/
+
+## Попал в ДТП
+Порядок действий при страховом случае: https://www.alfastrah.ru/accident/you_have_an_accident/
+
+## ОСАГО для компании / на юридическое лицо
+Раздел для юридических лиц: https://www.alfastrah.ru/corporate/transport/osago-application/
+
+## Общая информация об ОСАГО
+https://www.alfastrah.ru/individuals/auto/osago/

@@ -19,6 +19,7 @@ node {
     def device = params.DEVICE ?: 'DESKTOP'
     def isRemote = params.IS_REMOTE == null ? true : params.IS_REMOTE
     def selenoidHost = params.SELENOID_HOST ?: 'http://10.213.36.30:4444/wd/hub/'
+    def jenkinsBaseUrl = params.JENKINS_BASE_URL?.trim()?.replaceAll('/+$', '') ?: ''
 
     properties([
             buildDiscarder(logRotator(
@@ -35,6 +36,10 @@ node {
                             description: 'true — Selenoid, false — локальный Chrome/драйвер на хосте'),
                     string(name: 'SELENOID_HOST', defaultValue: 'http://10.213.36.30:4444/wd/hub/',
                             description: 'Адрес Selenoid-грида (используется при IS_REMOTE=true)'),
+                    string(name: 'JENKINS_BASE_URL', defaultValue: 'http://10.213.36.30:8080',
+                            description: 'Внешний адрес Jenkins для ссылок в AMIS (Grafana/браузер). ' +
+                                    'env.BUILD_URL отдаёт внутреннее имя хоста (http://jenkins/...), ' +
+                                    'недоступное снаружи. Пусто — использовать env.BUILD_URL как есть'),
                     string(name: 'TEST_FILTER', defaultValue: '',
                             description: 'Фильтр surefire: MainPageTest, osago.OsagoCalcJourneyTest или Class#method. Пусто — весь набор'),
                     string(name: 'EXTRA_MVN_ARGS', defaultValue: '',
@@ -93,14 +98,22 @@ node {
         }
         stage('Report to AMIS') {
             if (params.AMIS_ENDPOINT?.trim()) {
+                // env.BUILD_URL указывает на внутреннее имя Jenkins (http://jenkins/...) — снаружи
+                // (Grafana, браузер) оно недоступно. Подменяем схему и хост на внешний JENKINS_BASE_URL,
+                // оставляя путь сборки как есть.
+                def buildUrl = env.BUILD_URL
+                if (jenkinsBaseUrl) {
+                    buildUrl = "${jenkinsBaseUrl}${env.BUILD_URL.replaceFirst('^https?://[^/]+', '')}"
+                }
+                def allureUrl = "${buildUrl}allure/"
                 try {
                     sh "'${mvnHome}/bin/mvn' -B -ntp -f AlfaSiteUI exec:java " +
                             "-Damis.endpoint=${params.AMIS_ENDPOINT.trim()} " +
                             "-Damis.device=${device} " +
                             "-Damis.env=PROD " +
                             "-Damis.buildResult=${currentBuild.currentResult} " +
-                            "-Damis.buildUrl=${env.BUILD_URL} " +
-                            "-Damis.allureUrl=${env.BUILD_URL}allure/ " +
+                            "-Damis.buildUrl=${buildUrl} " +
+                            "-Damis.allureUrl=${allureUrl} " +
                             "-Damis.allureReportDir=${env.WORKSPACE}/allure-report"
                 } catch (e) {
                     // AMIS не должен ронять сборку: результаты тестов уже собраны и опубликованы
@@ -112,14 +125,20 @@ node {
         }
         if (params.NOTIFY_MATTERMOST) stage('Notify Mattermost') {
             try {
+                // Ссылки в сообщении — на внешний адрес Jenkins, как и в AMIS
+                def buildUrl = env.BUILD_URL
+                if (jenkinsBaseUrl) {
+                    buildUrl = "${jenkinsBaseUrl}${env.BUILD_URL.replaceFirst('^https?://[^/]+', '')}"
+                }
+                def allureUrl = "${buildUrl}allure/"
                 // Адрес webhook — секрет, поэтому лежит в Jenkins Credentials и передаётся через окружение
                 withCredentials([string(credentialsId: 'mattermost-ui-webhook', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                     sh "'${mvnHome}/bin/mvn' -B -ntp -f AlfaSiteUI exec:java " +
                             "-Dexec.mainClass=ru.alfastrah.test.reporting.MattermostNotifier " +
                             "-Dmattermost.device=${device} " +
                             "-Dmattermost.buildResult=${currentBuild.currentResult} " +
-                            "-Dmattermost.buildUrl=${env.BUILD_URL} " +
-                            "-Dmattermost.allureUrl=${env.BUILD_URL}allure/ " +
+                            "-Dmattermost.buildUrl=${buildUrl} " +
+                            "-Dmattermost.allureUrl=${allureUrl} " +
                             "-Dmattermost.allureReportDir=${env.WORKSPACE}/allure-report"
                 }
             } catch (e) {

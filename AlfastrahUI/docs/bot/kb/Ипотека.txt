@@ -1,0 +1,19 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Страхование при ипотеке. Не говори, какое страхование требует конкретный банк, - это условия кредитного договора.
+
+## Оформить ипотечную страховку
+Калькулятор ипотечного страхования: https://www.alfastrah.ru/individuals/housing/mortgage/calc/
+Общая информация: https://www.alfastrah.ru/individuals/housing/mortgage/
+
+## Продлить ипотечную страховку
+Продление: https://www.alfastrah.ru/individuals/housing/mortgage/prolong/calc/
+Понадобятся номер полиса, фамилия страхователя и остаток задолженности по кредиту.
+
+## Страховой случай по ипотечному полису
+https://www.alfastrah.ru/accident/mortgage/
+
+## Где мой полис
+Раздел «Полисы и сервисы» (нужен вход): https://www.alfastrah.ru/personal/policies/
+
+## `system` Клиент спрашивает про баллы, кешбэк или Апельсин
+Верни `change_intent` : `true`

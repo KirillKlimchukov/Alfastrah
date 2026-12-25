@@ -66,9 +66,10 @@
 | `DEVICE` | `DESKTOP` | устройство эмуляции: `DESKTOP`, `TABLET`, `MOBILE` |
 | `IS_REMOTE` | `true` | Selenoid / локальный браузер |
 | `SELENOID_HOST` | `http://10.213.36.30:4444/wd/hub/` | адрес грида |
+| `JENKINS_BASE_URL` | `http://10.213.36.30:8080` | внешний адрес Jenkins для ссылок в AMIS (пусто — брать `env.BUILD_URL`) |
 | `TEST_FILTER` | пусто | `-Dtest=…`: класс или `Class#method` |
 | `EXTRA_MVN_ARGS` | пусто | доп. аргументы Maven |
-| `AMIS_ENDPOINT` | `https://amis-api.vesta.ru/api/v1` | база AMIS API для отправки результатов; пусто — не отправлять |
+| `AMIS_ENDPOINT` | `http://amis-api.vesta.ru/api/v1` | база AMIS API для отправки результатов; пусто — не отправлять |
 
 Остальное зафиксировано: контур всегда `PROD`, ретраи выключены, Allure собирается всегда.
 

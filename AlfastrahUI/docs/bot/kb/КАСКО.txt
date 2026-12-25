@@ -1,0 +1,46 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Этот файл о том, где на сайте действия по КАСКО. Не называй цены, скидки и условия выплат.
+Если клиент спрашивает, чего здесь нет (условия конкретной программы, что покрывается), дай ссылку на условия или верни `has_answer` : `false`
+
+## Рассчитать и оформить КАСКО
+Калькулятор КАСКО: https://www.alfastrah.ru/individuals/auto/kasko/calc/
+Сначала расчёт стоимости по данным об автомобиле, затем оформление и оплата.
+
+## Что ввести в калькуляторе КАСКО / нет госномера
+На первом шаге можно найти автомобиль по госномеру, VIN, номеру кузова или шасси, либо выбрать марку, модель и год выпуска из списка.
+Для автомобиля без номера или с номером другого формата есть отдельные отметки.
+Калькулятор: https://www.alfastrah.ru/individuals/auto/kasko/calc/
+
+## Как проходит осмотр автомобиля
+На шаге осмотра можно выбрать: в офисе АльфаСтрахование, самоосмотр или выездной осмотр.
+Осмотр необходимо пройти до даты начала действия полиса.
+
+## Продлить КАСКО
+Продлить полис: https://www.alfastrah.ru/individuals/auto/kasko/buy/
+
+## Правила и условия КАСКО
+Условия страхования: https://www.alfastrah.ru/individuals/auto/kasko/terms/
+
+## Какие есть программы КАСКО
+Варианты страхования: https://www.alfastrah.ru/individuals/auto/kasko/varianty-strahovaniya/
+
+## КАСКО с франшизой
+https://www.alfastrah.ru/individuals/auto/kasko/franc/
+
+## Страховка только от угона
+https://www.alfastrah.ru/individuals/auto/kasko/ot-ugona/
+
+## Защита от водителей без ОСАГО
+https://www.alfastrah.ru/individuals/auto/kasko/ot-bespolisnykh/
+
+## КАСКО в рассрочку
+https://www.alfastrah.ru/individuals/auto/kasko/v-rassrochku/
+
+## Где мой полис КАСКО
+Раздел «Полисы и сервисы» в личном кабинете (нужен вход): https://www.alfastrah.ru/personal/policies/
+
+## Повредили или угнали автомобиль
+Порядок действий по Автокаско: https://www.alfastrah.ru/accident/you-have-an-accident-kasko/
+
+## `system` Клиент спрашивает про баллы, кешбэк или Апельсин
+Верни `change_intent` : `true`

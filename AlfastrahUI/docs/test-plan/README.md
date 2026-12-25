@@ -15,5 +15,6 @@
 
 План дальнейшей разработки по этапам — в [`ROADMAP.md`](ROADMAP.md).
 Схема маршрутов тестов по сайту — [`ROUTES.html`](ROUTES.html).
+Хронология итераций (что сделано и в каком коммите) — в [`PROGRESS.md`](PROGRESS.md).
 
 Ограничения и конвенции — в [`CONVENTIONS.md`](CONVENTIONS.md) и `../CLAUDE.md`.

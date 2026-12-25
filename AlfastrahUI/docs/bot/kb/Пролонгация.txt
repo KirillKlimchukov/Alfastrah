@@ -1,0 +1,14 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Ты не видишь полисы клиента. Не утверждай, что у клиента есть полис, когда он заканчивается и можно ли его продлить.
+
+## Продлить полис / у меня заканчивается страховка
+Свои полисы и сроки их действия можно посмотреть в разделе «Полисы и сервисы» (нужен вход): https://www.alfastrah.ru/personal/policies/
+
+## Продлить ОСАГО
+https://www.alfastrah.ru/individuals/auto/eosago/prolong/
+
+## Продлить КАСКО
+https://www.alfastrah.ru/individuals/auto/kasko/buy/
+
+## Продлить ипотечную страховку
+https://www.alfastrah.ru/individuals/housing/mortgage/prolong/calc/

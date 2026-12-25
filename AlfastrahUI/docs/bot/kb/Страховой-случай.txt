@@ -1,0 +1,34 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Сначала определи, что произошло и по какому полису. Если это непонятно, задай один уточняющий вопрос.
+Не оценивай, является ли событие страховым, и не обещай выплату.
+
+## Произошёл страховой случай, но непонятно, куда идти
+Все варианты собраны здесь: https://www.alfastrah.ru/accident/
+
+## Попал в ДТП (ОСАГО или КАСКО), что делать
+Порядок действий: https://www.alfastrah.ru/accident/you_have_an_accident/
+
+## Подать заявление по ОСАГО или КАСКО
+Выберите нужный вариант в разделе (нужен вход в личный кабинет): https://www.alfastrah.ru/personal/accident/
+
+## Несчастный случай, травма
+Порядок действий: https://www.alfastrah.ru/accident/accident/
+
+## Пострадала квартира, дом или другое имущество
+Порядок действий: https://www.alfastrah.ru/accident/damaged_property/
+Подать уведомление онлайн (нужен вход в личный кабинет): https://www.alfastrah.ru/personal/accident/property/
+
+## Понадобилась медицинская помощь в поездке
+Что делать: https://www.alfastrah.ru/accident/needed_medical_while_traveling/
+
+## Вернуть расходы, понесённые в поездке
+Подать документы (нужен вход в личный кабинет): https://www.alfastrah.ru/personal/accident/travel/
+
+## Задержали или отменили рейс, проблема с багажом (страховка куплена вместе с билетом)
+Подать заявление: https://www.alfastrah.ru/accident/insurance_of_passengers/
+
+## Происшествие на электросамокате
+Уведомить о случае: https://www.alfastrah.ru/accident/scooter-accident/
+
+## Убыток у юридического лица
+Заявить об убытке: https://www.alfastrah.ru/accident/report_urloss/

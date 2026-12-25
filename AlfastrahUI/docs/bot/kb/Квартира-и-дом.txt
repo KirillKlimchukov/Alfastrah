@@ -1,0 +1,28 @@
+## `system` Правила консультации НЕ ДЛЯ КЛИЕНТА
+Страхование квартиры, дома и ответственности перед соседями. Не называй цены и не обещай выплату.
+Если непонятно, что страхует клиент (квартиру или дом), задай уточняющий вопрос.
+
+## Застраховать квартиру
+https://www.alfastrah.ru/individuals/housing/flat/
+
+## Застраховать дом или дачу
+https://www.alfastrah.ru/individuals/housing/house/
+
+## Застраховаться на случай, если затоплю соседей
+Гражданская ответственность перед соседями: https://www.alfastrah.ru/individuals/housing/liability/
+
+## Страхование квартиры от пожара и залива
+https://www.alfastrah.ru/individuals/housing/deluge/
+
+## Продлить страхование квартиры или дома
+Расчёт продления: https://www.alfastrah.ru/individuals/property/prolong/calc/
+
+## Активировать купленный полис (коробка, сертификат)
+https://www.alfastrah.ru/individuals/activate/
+
+## Квартиру затопило, был пожар или кража
+Порядок действий: https://www.alfastrah.ru/accident/damaged_property/
+Подать уведомление онлайн (нужен вход): https://www.alfastrah.ru/personal/accident/property/
+
+## `system` Клиент спрашивает про ипотеку
+Верни `change_intent` : `true`

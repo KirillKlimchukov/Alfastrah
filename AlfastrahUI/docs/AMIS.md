@@ -13,9 +13,13 @@ mvn -B -ntp -f AlfaSiteUI exec:java \
     -Damis.endpoint=http://amis-api.vesta.ru/api/v1 \
     -Damis.device=DESKTOP \
     -Damis.buildResult=SUCCESS \
-    -Damis.buildUrl=http://jenkins/job/AlfaSiteUI/42/ \
-    -Damis.allureUrl=http://jenkins/job/AlfaSiteUI/42/allure/
+    -Damis.buildUrl=http://10.213.36.30:8080/job/AlfaSiteUI/42/ \
+    -Damis.allureUrl=http://10.213.36.30:8080/job/AlfaSiteUI/42/allure/
 ```
+
+Внешний адрес Jenkins берётся из параметра `JENKINS_BASE_URL` (`http://10.213.36.30:8080` по умолчанию),
+а не из `env.BUILD_URL`: последний отдаёт внутреннее имя хоста (`http://jenkins/...`), которое снаружи
+(Grafana, браузер) недоступно.
 
 `exec-maven-plugin` объявлен в `pom.xml`; `mainClass` задан в конфигурации плагина,
 так что достаточно `exec:java`. Результаты тестов читаются из `target/allure-results` модуля,
